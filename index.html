@@ -153,6 +153,19 @@
     .badge-done { background: #15803d; color: #dcfce7; }
     .badge-pending { background: #a16207; color: #fef3c7; }
 
+    /* Analytics Bars */
+    .bar-row { margin-bottom: 12px; }
+    .bar-meta { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 4px; }
+    .bar-track {
+      width: 100%;
+      height: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+
     /* Exam Runner */
     .exam-header {
       display: flex;
@@ -227,7 +240,8 @@
   <button class="tab-btn active" data-tab="dashboard">1. Today & Schedule</button>
   <button class="tab-btn" data-tab="exam">2. Daily Exam Runner</button>
   <button class="tab-btn" data-tab="mistakes">3. Mistake & Spaced Revision</button>
-  <button class="tab-btn" data-tab="sync">4. Cloud Sync (Supabase)</button>
+  <button class="tab-btn" data-tab="analytics">4. Subject & Weak Topics</button>
+  <button class="tab-btn" data-tab="sync">5. Cloud Sync (Supabase)</button>
 </nav>
 
 <main>
@@ -319,8 +333,11 @@
   <!-- TAB 2: DAILY EXAM RUNNER -->
   <section id="tab-exam" class="tab-panel">
     <div id="examSetupCard" class="card">
-      <h2>Load Today's AI-Generated Exam Pack (JSON)</h2>
-      <p class="muted" style="margin-bottom:12px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:8px;">
+        <h2 style="margin:0;">Load Today's AI-Generated Exam Pack (JSON)</h2>
+        <button class="secondary" onclick="autofillAndCopyPrompt()">⚡ Auto-Fill Today's Topic & Copy AI Prompt</button>
+      </div>
+      <p class="muted" id="promptFeedback" style="margin-bottom:12px;">
         Generate your daily MCQs + Problem-Based Cases in <strong>Gemini or NotebookLM</strong> (using your Google AI Plus account), paste the JSON below, and start your timed test.
       </p>
       <div class="grid-4">
@@ -401,7 +418,42 @@
     </div>
   </section>
 
-  <!-- TAB 4: SUPABASE CLOUD SYNC -->
+  <!-- TAB 4: SUBJECT-WISE ANALYTICS & WEAK TOPICS -->
+  <section id="tab-analytics" class="tab-panel">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Subject-Wise MCQ Accuracy</h2>
+        <p class="muted" style="margin-bottom:14px;">Computed across all submitted MCQs by question subject.</p>
+        <div id="subjectBarsContainer"></div>
+      </div>
+
+      <div class="card">
+        <h2>Weakest Topics (&lt; 65% Accuracy Highlighted)</h2>
+        <p class="muted" style="margin-bottom:14px;">Prioritize these topics in your next reading & spaced-repetition sessions.</p>
+        <div id="weakTopicsContainer"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Topic-by-Topic Performance Breakdown</h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Subject</th>
+              <th>Topic</th>
+              <th>Correct / Attempted</th>
+              <th>Accuracy</th>
+              <th>Priority</th>
+            </tr>
+          </thead>
+          <tbody id="topicBreakdownBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5: SUPABASE CLOUD SYNC -->
   <section id="tab-sync" class="tab-panel">
     <div class="grid-2">
       <div class="card">
@@ -457,7 +509,8 @@
   let state = {
     schedule: JSON.parse(localStorage.getItem("mbbs_schedule") || "[]"),
     mistakes: JSON.parse(localStorage.getItem("mbbs_mistakes") || "[]"),
-    history: JSON.parse(localStorage.getItem("mbbs_history") || "[]")
+    history: JSON.parse(localStorage.getItem("mbbs_history") || "[]"),
+    analytics: JSON.parse(localStorage.getItem("mbbs_analytics") || "{}") // { "Subject||Topic": { subject, topic, correct, total } }
   };
 
   let currentExam = null;
@@ -471,9 +524,11 @@
     localStorage.setItem("mbbs_schedule", JSON.stringify(state.schedule));
     localStorage.setItem("mbbs_mistakes", JSON.stringify(state.mistakes));
     localStorage.setItem("mbbs_history", JSON.stringify(state.history));
+    localStorage.setItem("mbbs_analytics", JSON.stringify(state.analytics));
     updateDashboardMetrics();
     renderSchedule();
     renderMistakes();
+    renderAnalytics();
     if (sbClient && currentUser) {
       pushLocalToCloud(true);
     }
@@ -489,6 +544,7 @@
   function switchTab(tabName) {
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
     document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === `tab-${tabName}`));
+    if (tabName === "analytics") renderAnalytics();
   }
 
   function todayISO() {
@@ -526,6 +582,70 @@
     const dueCount = getDueMistakes().length;
     document.getElementById("dueCountBadge").textContent = dueCount;
     document.getElementById("dueBtnCount").textContent = dueCount;
+  }
+
+  // =========================================================
+  // AUTO-FILL TODAY'S TOPIC & COPY AI PROMPT
+  // =========================================================
+  async function autofillAndCopyPrompt() {
+    const today = todayISO();
+    const matches = state.schedule.filter(s => s.date === today);
+    const item = matches[0] || state.schedule.find(s => !s.done && s.date >= today) || state.schedule[0];
+
+    const subject = item ? item.subject : "Medicine";
+    const topic = item ? item.topic : "Today's Scheduled Final Prof Topic";
+    const ref = item && item.ref ? item.ref : "Prescribed Final Prof Textbook";
+
+    document.getElementById("examTitleInput").value = `${subject} — ${topic} (${today})`;
+
+    const promptText = `You are an MBBS Final Professional Examiner (Chittagong Medical College / Bangladesh University standard). Generate a daily examination pack strictly grounded ONLY in the attached/selected textbook source(s).
+
+TODAY'S EXAM PARAMETERS:
+- Subject: ${subject}
+- Topic: ${topic}
+- Reference Textbook: ${ref}
+- Question Mix:
+  * 15 Single Best Answer (SBA) MCQs (testing diagnostic criteria, pathophysiology, contraindications, complications, and first-line investigations)
+  * 5 Clinical Vignette MCQs (short patient scenarios asking for most likely diagnosis, next best step, or key investigation)
+  * 2 Structured Problem-Based Clinical Cases (type: "case") resembling Final Prof written/viva problem-solving questions
+
+STRICT GROUNDING & EXAM RULES:
+1. Textbook-Only Rule: Base every question, cutoff value, drug choice, and management step strictly on the provided source text.
+2. Distractor Quality: Make all 4 MCQ options plausible, similar in length, with no "all of the above" or "none of the above".
+3. Exact Citations: Include exact chapter, heading, or page/section reference in "reference" for every item.
+4. Valid JSON Output ONLY: Return ONLY a raw JSON array starting with [ and ending with ]. No markdown commentary outside JSON.
+
+REQUIRED JSON SCHEMA:
+[
+  {
+    "type": "mcq",
+    "subject": "${subject}",
+    "topic": "${topic}",
+    "question": "Question stem?",
+    "options": ["Option A", "Option B", "Option C", "Option D"],
+    "answer": 0,
+    "explanation": "Why correct option is right and why distractors are wrong.",
+    "reference": "${ref}"
+  },
+  {
+    "type": "case",
+    "subject": "${subject}",
+    "topic": "${topic}",
+    "question": "CLINICAL PROBLEM:\\n[Scenario]\\n\\n1. Provisional diagnosis?\\n2. Differentials?\\n3. Investigations?\\n4. Management?",
+    "rubric": "1. Diagnosis: ...\\n2. Differentials: ...\\n3. Investigations: ...\\n4. Management: ...",
+    "reference": "${ref}"
+  }
+]`;
+
+    try {
+      await navigator.clipboard.writeText(promptText);
+      document.getElementById("promptFeedback").innerHTML =
+        `✅ Auto-filled <strong>${escapeHTML(subject)}: ${escapeHTML(topic)}</strong> and copied the Gemini/NotebookLM prompt to your clipboard! Paste it into your AI, then paste the JSON reply below.`;
+    } catch (e) {
+      document.getElementById("jsonPasteBox").value = promptText;
+      document.getElementById("promptFeedback").innerHTML =
+        `⚠️ Clipboard blocked by browser—placed the prompt in the box below. Copy it, paste into Gemini/NotebookLM, then replace with the JSON output.`;
+    }
   }
 
   // =========================================================
@@ -819,6 +939,17 @@
     saveState();
   }
 
+  function recordTopicStat(q, isCorrect) {
+    const subj = (q.subject || "Medicine").trim();
+    const topic = (q.topic || "General").trim();
+    const key = `${subj}||${topic}`;
+    if (!state.analytics[key]) {
+      state.analytics[key] = { subject: subj, topic: topic, correct: 0, total: 0 };
+    }
+    state.analytics[key].total += 1;
+    if (isCorrect) state.analytics[key].correct += 1;
+  }
+
   function submitExam() {
     if (examSubmitted) return;
     examSubmitted = true;
@@ -832,13 +963,16 @@
         mcqTotal++;
         if (q._userAnswer === null) {
           mcqUnanswered++;
+          recordTopicStat(q, false);
           if (q._flagged) upsertMistake(q);
         } else if (q._userAnswer === q.answer) {
           mcqCorrect++;
+          recordTopicStat(q, true);
           if (q._mistakeId) advanceMistake(q._mistakeId);
           else if (q._flagged) upsertMistake(q);
         } else {
           mcqWrong++;
+          recordTopicStat(q, false);
           upsertMistake(q);
         }
       } else {
@@ -958,6 +1092,77 @@
   }
 
   // =========================================================
+  // SUBJECT-WISE ANALYTICS & WEAK TOPIC BREAKDOWN
+  // =========================================================
+  function renderAnalytics() {
+    const entries = Object.values(state.analytics || {});
+    const subjBarsEl = document.getElementById("subjectBarsContainer");
+    const weakEl = document.getElementById("weakTopicsContainer");
+    const tbody = document.getElementById("topicBreakdownBody");
+
+    if (!entries.length) {
+      subjBarsEl.innerHTML = `<p class="muted">Complete an exam to generate subject-wise accuracy bars.</p>`;
+      weakEl.innerHTML = `<p class="muted">No topic data yet. Topics below 65% accuracy will be highlighted here.</p>`;
+      tbody.innerHTML = `<tr><td colspan="5" class="muted">No MCQ topic stats recorded yet.</td></tr>`;
+      return;
+    }
+
+    const subjMap = {};
+    entries.forEach(e => {
+      if (!subjMap[e.subject]) subjMap[e.subject] = { correct: 0, total: 0 };
+      subjMap[e.subject].correct += e.correct;
+      subjMap[e.subject].total += e.total;
+    });
+
+    subjBarsEl.innerHTML = Object.entries(subjMap).map(([subj, stat]) => {
+      const pct = stat.total > 0 ? (stat.correct / stat.total) * 100 : 0;
+      const color = pct >= 75 ? "var(--success)" : pct >= 65 ? "var(--warning)" : "var(--danger)";
+      return `
+        <div class="bar-row">
+          <div class="bar-meta">
+            <strong>${escapeHTML(subj)}</strong>
+            <span>${pct.toFixed(1)}% (${stat.correct}/${stat.total})</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:${pct.toFixed(1)}%; background:${color};"></div>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    const ranked = entries.map(e => ({
+      ...e,
+      pct: e.total > 0 ? (e.correct / e.total) * 100 : 0
+    })).sort((a, b) => a.pct - b.pct || b.total - a.total);
+
+    const weakList = ranked.filter(r => r.pct < 65);
+    weakEl.innerHTML = weakList.length
+      ? weakList.slice(0, 6).map(w => `
+          <div style="padding:10px 12px; background:rgba(239,68,68,0.12); border:1px solid var(--danger); border-radius:8px; margin-bottom:8px;">
+            <div style="display:flex; justify-content:space-between;">
+              <strong>${escapeHTML(w.topic)}</strong>
+              <span class="badge badge-surg">${w.pct.toFixed(0)}%</span>
+            </div>
+            <div class="muted">${escapeHTML(w.subject)} • ${w.correct}/${w.total} correct</div>
+          </div>
+        `).join("")
+      : `<p class="muted">✅ All attempted topics are currently at or above 65% accuracy.</p>`;
+
+    tbody.innerHTML = ranked.map(r => {
+      const isWeak = r.pct < 65;
+      return `
+        <tr>
+          <td>${escapeHTML(r.subject)}</td>
+          <td><strong>${escapeHTML(r.topic)}</strong></td>
+          <td>${r.correct} / ${r.total}</td>
+          <td>${r.pct.toFixed(1)}%</td>
+          <td><span class="badge ${isWeak ? "badge-surg" : "badge-done"}">${isWeak ? "Weak (<65%)" : "On Track"}</span></td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  // =========================================================
   // SUPABASE CLOUD SYNC (PRE-FILLED + AUTO-INIT)
   // =========================================================
   function getEffectiveSupabaseConfig() {
@@ -1054,14 +1259,17 @@
       state = {
         schedule: data.payload.schedule || [],
         mistakes: data.payload.mistakes || [],
-        history: data.payload.history || []
+        history: data.payload.history || [],
+        analytics: data.payload.analytics || {}
       };
       localStorage.setItem("mbbs_schedule", JSON.stringify(state.schedule));
       localStorage.setItem("mbbs_mistakes", JSON.stringify(state.mistakes));
       localStorage.setItem("mbbs_history", JSON.stringify(state.history));
+      localStorage.setItem("mbbs_analytics", JSON.stringify(state.analytics));
       updateDashboardMetrics();
       renderSchedule();
       renderMistakes();
+      renderAnalytics();
       alert("Synced latest data from cloud!");
     }
   }
@@ -1076,6 +1284,7 @@
   updateDashboardMetrics();
   renderSchedule();
   renderMistakes();
+  renderAnalytics();
   initSupabase();
 </script>
 </body>
