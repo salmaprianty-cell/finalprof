@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Final Prof MBBS — Daily Exam & Spaced Repetition Hub</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273549;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-dark: #0284c7;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 60px;
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .header-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand h1 { font-size: 1.15rem; font-weight: 700; color: var(--primary); }
+    .brand p { font-size: 0.8rem; color: var(--muted); }
+    .stats-bar { display: flex; gap: 12px; flex-wrap: wrap; }
+    .pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .pill span { color: var(--primary); }
+    nav {
+      max-width: 1100px;
+      margin: 18px auto 0;
+      padding: 0 20px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+    }
+    .tab-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+      white-space: nowrap;
+      transition: 0.15s;
+    }
+    .tab-btn.active {
+      background: var(--primary-dark);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    main {
+      max-width: 1100px;
+      margin: 18px auto;
+      padding: 0 20px;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    .card h2 { font-size: 1.05rem; margin-bottom: 12px; color: #fff; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+    .metric-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .metric-box .label { font-size: 0.78rem; color: var(--muted); }
+    .metric-box .val { font-size: 1.5rem; font-weight: 700; margin-top: 4px; }
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    input, select, textarea {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      margin-bottom: 12px;
+      font-family: inherit;
+    }
+    textarea { min-height: 110px; resize: vertical; }
+    button {
+      background: var(--primary-dark);
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    button:hover { opacity: 0.92; }
+    button.secondary { background: var(--surface-2); border: 1px solid var(--border); }
+    button.danger { background: var(--danger); }
+    button.success { background: var(--success); color: #052e16; }
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .badge-med { background: #1d4ed8; color: #dbeafe; }
+    .badge-surg { background: #b91c1c; color: #fee2e2; }
+    .badge-obs { background: #047857; color: #d1fae5; }
+    .badge-other { background: #6d28d9; color: #ede9fe; }
+    .badge-done { background: #15803d; color: #dcfce7; }
+    .badge-pending { background: #a16207; color: #fef3c7; }
+
+    /* Exam Runner */
+    .exam-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--surface-2);
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      position: sticky;
+      top: 74px;
+      z-index: 15;
+      border: 1px solid var(--border);
+    }
+    .timer { font-size: 1.2rem; font-weight: 800; color: var(--warning); font-variant-numeric: tabular-nums; }
+    .q-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .q-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
+    .q-stem { font-weight: 600; margin-bottom: 12px; white-space: pre-line; }
+    .opt-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .opt-label input { width: auto; margin: 3px 0 0; }
+    .opt-correct { border-color: var(--success) !important; background: rgba(34, 197, 94, 0.14) !important; }
+    .opt-wrong { border-color: var(--danger) !important; background: rgba(239, 68, 68, 0.14) !important; }
+    .exp-box {
+      margin-top: 12px;
+      padding: 12px;
+      background: var(--bg);
+      border-left: 3px solid var(--primary);
+      border-radius: 6px;
+      font-size: 0.86rem;
+    }
+    .flag-btn { padding: 4px 10px; font-size: 0.78rem; }
+    .flag-btn.flagged { background: var(--warning); color: #000; }
+    .hidden { display: none !important; }
+    .muted { color: var(--muted); font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <h1>Final Prof MBBS — Command & Exam Hub</h1>
+      <p>Target Date: 1 May 2027 • Zero-API Hybrid Engine</p>
+    </div>
+    <div class="stats-bar">
+      <div class="pill">Days Left: <span id="daysLeft">--</span></div>
+      <div class="pill">Due Reviews: <span id="dueCountBadge">0</span></div>
+      <div class="pill">Sync: <span id="syncStatus">Local Only</span></div>
+    </div>
+  </div>
+</header>
+
+<nav>
+  <button class="tab-btn active" data-tab="dashboard">1. Today & Schedule</button>
+  <button class="tab-btn" data-tab="exam">2. Daily Exam Runner</button>
+  <button class="tab-btn" data-tab="mistakes">3. Mistake & Spaced Revision</button>
+  <button class="tab-btn" data-tab="sync">4. Cloud Sync (Supabase)</button>
+</nav>
+
+<main>
+  <!-- TAB 1: DASHBOARD & SCHEDULE -->
+  <section id="tab-dashboard" class="tab-panel active">
+    <div class="grid-4" style="margin-bottom: 18px;">
+      <div class="metric-box">
+        <div class="label">Today's Assigned Topic</div>
+        <div class="val" id="todayTopicDisplay" style="font-size:1.05rem;">Not Scheduled</div>
+      </div>
+      <div class="metric-box">
+        <div class="label">Syllabus Progress</div>
+        <div class="val" id="scheduleProgress">0 / 0</div>
+      </div>
+      <div class="metric-box">
+        <div class="label">Exams Completed</div>
+        <div class="val" id="examsCompleted">0</div>
+      </div>
+      <div class="metric-box">
+        <div class="label">Overall Accuracy</div>
+        <div class="val" id="overallAccuracy">--%</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Add Daily Study Topic</h2>
+        <div class="grid-2">
+          <div>
+            <label>Date</label>
+            <input type="date" id="schedDate" />
+          </div>
+          <div>
+            <label>Subject</label>
+            <select id="schedSubject">
+              <option value="Medicine">Medicine & Allied</option>
+              <option value="Surgery">Surgery & Allied</option>
+              <option value="Obs & Gynae">Obstetrics & Gynaecology</option>
+              <option value="Pediatrics">Pediatrics</option>
+              <option value="Eye & ENT">Eye & ENT</option>
+            </select>
+          </div>
+        </div>
+        <label>Topic / Chapter</label>
+        <input type="text" id="schedTopic" placeholder="e.g., Chronic Liver Disease & Portal Hypertension" />
+        <label>Textbook / Page Reference</label>
+        <input type="text" id="schedRef" placeholder="e.g., Davidson's 24th Ed, Ch. 24, pp. 865-878" />
+        <button onclick="addScheduleItem()">+ Add to Schedule</button>
+      </div>
+
+      <div class="card">
+        <h2>Bulk Import Schedule (CSV)</h2>
+        <p class="muted" style="margin-bottom:8px;">Format: <code>YYYY-MM-DD,Subject,Topic,Reference</code> (one per line)</p>
+        <textarea id="csvImportBox" placeholder="2026-11-27,Medicine,CLD & Portal Hypertension,Davidson Ch 24&#10;2026-11-28,Surgery,Acute Intestinal Obstruction,Bailey & Love Ch 72&#10;2026-11-29,Obs & Gynae,Placenta Previa & Abruptio,DC Dutta Ch 18"></textarea>
+        <button class="secondary" onclick="importCSV()">Import CSV Rows</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+        <h2 style="margin:0;">Reading Schedule</h2>
+        <select id="filterSubject" style="width:auto; margin:0;" onchange="renderSchedule()">
+          <option value="ALL">All Subjects</option>
+          <option value="Medicine">Medicine</option>
+          <option value="Surgery">Surgery</option>
+          <option value="Obs & Gynae">Obs & Gynae</option>
+          <option value="Pediatrics">Pediatrics</option>
+          <option value="Eye & ENT">Eye & ENT</option>
+        </select>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Subject</th>
+              <th>Topic</th>
+              <th>Reference</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="scheduleTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: DAILY EXAM RUNNER -->
+  <section id="tab-exam" class="tab-panel">
+    <div id="examSetupCard" class="card">
+      <h2>Load Today's AI-Generated Exam Pack (JSON)</h2>
+      <p class="muted" style="margin-bottom:12px;">
+        Generate your daily MCQs + Problem-Based Cases in <strong>Gemini or NotebookLM</strong> (using your Google AI Plus account), paste the JSON below, and start your timed test.
+      </p>
+      <div class="grid-4">
+        <div>
+          <label>Exam Title / Topic</label>
+          <input type="text" id="examTitleInput" placeholder="e.g., CLD & Portal HTN Daily Test" />
+        </div>
+        <div>
+          <label>Duration (Minutes)</label>
+          <input type="number" id="examDurationInput" value="30" min="1" max="180" />
+        </div>
+        <div>
+          <label>Negative Marking (per wrong MCQ)</label>
+          <input type="number" id="negMarkInput" value="0.25" step="0.05" min="0" />
+        </div>
+        <div>
+          <label>Shuffle Options?</label>
+          <select id="shuffleInput">
+            <option value="yes">Yes (Recommended)</option>
+            <option value="no">No</option>
+          </select>
+        </div>
+      </div>
+
+      <label>Paste JSON Question Pack</label>
+      <textarea id="jsonPasteBox" placeholder='[{"type":"mcq","subject":"Medicine","topic":"CLD","question":"...","options":["A","B","C","D"],"answer":0,"explanation":"...","reference":"Davidson p.870"}]'></textarea>
+
+      <div class="btn-row">
+        <button onclick="startExamFromJSON()">Start Timed Exam</button>
+        <button class="secondary" onclick="loadSampleExam()">Load Sample Quiz (Test App Now)</button>
+        <button class="secondary" onclick="startDueRevisionExam()">Start Due Spaced-Repetition Test (<span id="dueBtnCount">0</span>)</button>
+      </div>
+    </div>
+
+    <!-- ACTIVE EXAM AREA -->
+    <div id="activeExamArea" class="hidden">
+      <div class="exam-header">
+        <div>
+          <strong id="activeExamTitle">Exam</strong>
+          <div class="muted" id="activeExamMeta">0 Questions</div>
+        </div>
+        <div class="timer" id="examTimer">30:00</div>
+        <div class="btn-row">
+          <button class="success" id="submitExamBtn" onclick="submitExam()">Submit Exam</button>
+          <button class="secondary" onclick="resetExamView()">Exit / New Exam</button>
+        </div>
+      </div>
+
+      <div id="examResultBanner" class="card hidden" style="border-color: var(--primary);"></div>
+      <div id="questionsContainer"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: MISTAKE & SPACED REPETITION -->
+  <section id="tab-mistakes" class="tab-panel">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+        <div>
+          <h2 style="margin:0;">Mistake Notebook & Spaced Repetition (Day 1 → 3 → 7 → 14 → 30)</h2>
+          <p class="muted">Wrong MCQs, flagged questions, and low-scoring problem cases automatically queue here.</p>
+        </div>
+        <button onclick="switchTab('exam'); startDueRevisionExam();">Practice Due Questions Now</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Subject / Topic</th>
+              <th>Question Preview</th>
+              <th>Stage</th>
+              <th>Next Review</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="mistakesTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: SUPABASE CLOUD SYNC -->
+  <section id="tab-sync" class="tab-panel">
+    <div class="grid-2">
+      <div class="card">
+        <h2>1. Connect Supabase (Free Multi-Device Sync)</h2>
+        <p class="muted" style="margin-bottom:12px;">
+          Create a free project at <strong>supabase.com</strong>, run the SQL setup script, and paste your Project URL & Public Anon Key below.
+        </p>
+        <label>Supabase Project URL</label>
+        <input type="text" id="sbUrl" placeholder="https://xxxxxxxxxxxx.supabase.co" />
+        <label>Supabase Anon Public Key</label>
+        <input type="password" id="sbKey" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..." />
+        <button onclick="saveSupabaseConfig()">Save Connection</button>
+      </div>
+
+      <div class="card">
+        <h2>2. Account Login (MacBook / iPad / iPhone)</h2>
+        <div id="authLoggedOut">
+          <label>Email</label>
+          <input type="email" id="authEmail" placeholder="you@example.com" />
+          <label>Password</label>
+          <input type="password" id="authPassword" placeholder="Minimum 6 characters" />
+          <div class="btn-row">
+            <button onclick="sbSignIn()">Sign In</button>
+            <button class="secondary" onclick="sbSignUp()">Create Account</button>
+          </div>
+        </div>
+        <div id="authLoggedIn" class="hidden">
+          <p style="margin-bottom:12px;">Signed in as: <strong id="userEmailLabel"></strong></p>
+          <div class="btn-row">
+            <button onclick="pushLocalToCloud()">Push Local Data to Cloud</button>
+            <button class="secondary" onclick="pullCloudToLocal()">Pull Cloud Data</button>
+            <button class="danger" onclick="sbSignOut()">Sign Out</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  // =========================================================
+  // STATE & STORAGE
+  // =========================================================
+  const FINAL_EXAM_DATE = new Date("2027-05-01T09:00:00+06:00");
+  const SRS_INTERVALS = [1, 3, 7, 14, 30]; // Days
+
+  let state = {
+    schedule: JSON.parse(localStorage.getItem("mbbs_schedule") || "[]"),
+    mistakes: JSON.parse(localStorage.getItem("mbbs_mistakes") || "[]"),
+    history: JSON.parse(localStorage.getItem("mbbs_history") || "[]")
+  };
+
+  let currentExam = null;
+  let timerInterval = null;
+  let secondsRemaining = 0;
+  let examSubmitted = false;
+  let sbClient = null;
+  let currentUser = null;
+
+  function saveState() {
+    localStorage.setItem("mbbs_schedule", JSON.stringify(state.schedule));
+    localStorage.setItem("mbbs_mistakes", JSON.stringify(state.mistakes));
+    localStorage.setItem("mbbs_history", JSON.stringify(state.history));
+    updateDashboardMetrics();
+    renderSchedule();
+    renderMistakes();
+    if (sbClient && currentUser) {
+      pushLocalToCloud(true);
+    }
+  }
+
+  // =========================================================
+  // NAVIGATION & INITIALIZATION
+  // =========================================================
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+  });
+
+  function switchTab(tabName) {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === `tab-${tabName}`));
+  }
+
+  function todayISO() {
+    const d = new Date();
+    const offset = d.getTimezoneOffset() * 60000;
+    return new Date(d.getTime() - offset).toISOString().split("T")[0];
+  }
+
+  function updateCountdown() {
+    const now = new Date();
+    const diffDays = Math.ceil((FINAL_EXAM_DATE - now) / (1000 * 60 * 60 * 24));
+    document.getElementById("daysLeft").textContent = diffDays > 0 ? diffDays : 0;
+  }
+
+  function getDueMistakes() {
+    const today = todayISO();
+    return state.mistakes.filter(m => !m.mastered && m.nextReview <= today);
+  }
+
+  function updateDashboardMetrics() {
+    const today = todayISO();
+    const todayItems = state.schedule.filter(s => s.date === today);
+    document.getElementById("todayTopicDisplay").textContent =
+      todayItems.length ? todayItems.map(i => `${i.subject}: ${i.topic}`).join(" | ") : "No topic set for today";
+
+    const done = state.schedule.filter(s => s.done).length;
+    document.getElementById("scheduleProgress").textContent = `${done} / ${state.schedule.length}`;
+    document.getElementById("examsCompleted").textContent = state.history.length;
+
+    if (state.history.length) {
+      const avg = state.history.reduce((acc, h) => acc + h.accuracy, 0) / state.history.length;
+      document.getElementById("overallAccuracy").textContent = `${avg.toFixed(1)}%`;
+    }
+
+    const dueCount = getDueMistakes().length;
+    document.getElementById("dueCountBadge").textContent = dueCount;
+    document.getElementById("dueBtnCount").textContent = dueCount;
+  }
+
+  // =========================================================
+  // SCHEDULE MANAGEMENT
+  // =========================================================
+  function addScheduleItem() {
+    const date = document.getElementById("schedDate").value || todayISO();
+    const subject = document.getElementById("schedSubject").value;
+    const topic = document.getElementById("schedTopic").value.trim();
+    const ref = document.getElementById("schedRef").value.trim();
+    if (!topic) return alert("Please enter a topic.");
+
+    state.schedule.push({ id: crypto.randomUUID(), date, subject, topic, ref, done: false });
+    state.schedule.sort((a, b) => a.date.localeCompare(b.date));
+    document.getElementById("schedTopic").value = "";
+    document.getElementById("schedRef").value = "";
+    saveState();
+  }
+
+  function importCSV() {
+    const lines = document.getElementById("csvImportBox").value.trim().split("\n");
+    let added = 0;
+    lines.forEach(line => {
+      const parts = line.split(",").map(s => s.trim());
+      if (parts.length >= 3 && parts[0] && parts[2]) {
+        state.schedule.push({
+          id: crypto.randomUUID(),
+          date: parts[0],
+          subject: parts[1] || "Medicine",
+          topic: parts[2],
+          ref: parts[3] || "",
+          done: false
+        });
+        added++;
+      }
+    });
+    state.schedule.sort((a, b) => a.date.localeCompare(b.date));
+    document.getElementById("csvImportBox").value = "";
+    saveState();
+    alert(`Imported ${added} study topics.`);
+  }
+
+  function toggleScheduleDone(id) {
+    const item = state.schedule.find(s => s.id === id);
+    if (item) { item.done = !item.done; saveState(); }
+  }
+
+  function deleteScheduleItem(id) {
+    state.schedule = state.schedule.filter(s => s.id !== id);
+    saveState();
+  }
+
+  function renderSchedule() {
+    const filter = document.getElementById("filterSubject").value;
+    const tbody = document.getElementById("scheduleTableBody");
+    const items = state.schedule.filter(s => filter === "ALL" || s.subject === filter);
+
+    if (!items.length) {
+      tbody.innerHTML = `<tr><td colspan="6" class="muted">No topics scheduled yet. Add one above or import CSV.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = items.map(s => {
+      const badgeClass = s.subject.includes("Medicine") ? "badge-med"
+        : s.subject.includes("Surgery") ? "badge-surg"
+        : s.subject.includes("Obs") ? "badge-obs" : "badge-other";
+      return `
+        <tr>
+          <td><strong>${s.date}</strong></td>
+          <td><span class="badge ${badgeClass}">${s.subject}</span></td>
+          <td>${escapeHTML(s.topic)}</td>
+          <td class="muted">${escapeHTML(s.ref || "-")}</td>
+          <td><span class="badge ${s.done ? "badge-done" : "badge-pending"}">${s.done ? "Completed" : "Pending"}</span></td>
+          <td>
+            <button class="secondary" style="padding:4px 8px;font-size:0.78rem;" onclick="toggleScheduleDone('${s.id}')">${s.done ? "Undo" : "Done"}</button>
+            <button class="danger" style="padding:4px 8px;font-size:0.78rem;" onclick="deleteScheduleItem('${s.id}')">X</button>
+          </td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  // =========================================================
+  // EXAM ENGINE (MCQ + PROBLEM-BASED CASES)
+  // =========================================================
+  function loadSampleExam() {
+    const sample = [
+      {
+        type: "mcq",
+        subject: "Medicine",
+        topic: "Portal Hypertension",
+        question: "A 52-year-old man with alcoholic cirrhosis presents with massive haematemesis. After airway stabilization and IV fluid resuscitation, what is the most appropriate immediate pharmacological therapy prior to urgent endoscopy?",
+        options: [
+          "IV Terlipressin or Octreotide + IV Ceftriaxone",
+          "Oral Propranolol 40 mg stat",
+          "IV Tranexamic acid monotherapy",
+          "Oral Lactulose 30 mL via NG tube"
+        ],
+        answer: 0,
+        explanation: "Vasoactive drugs (terlipressin or octreotide) reduce portal venous pressure and should be started immediately upon suspicion of variceal bleeding, alongside prophylactic broad-spectrum antibiotics (ceftriaxone) to reduce mortality and rebleeding. Non-selective beta-blockers (propranolol) are contraindicated during acute hemodynamic instability.",
+        reference: "Davidson's Principles & Practice of Medicine, 24th Ed, Ch. 24 (Liver Disease)"
+      },
+      {
+        type: "mcq",
+        subject: "Surgery",
+        topic: "Intestinal Obstruction",
+        question: "A 65-year-old man presents with colicky abdominal pain, absolute constipation, and marked abdominal distension. Plain abdominal X-ray shows a massively dilated inverted U-shaped bowel loop arising from the pelvis ('coffee-bean' sign). What is the initial management of choice in the absence of peritonitis?",
+        options: [
+          "Sigmoidoscopic decompression and rectal tube insertion",
+          "Immediate Hartmann's procedure",
+          "Barium enema reduction",
+          "High-dose IV Neostigmine"
+        ],
+        answer: 0,
+        explanation: "The 'coffee-bean' sign is classic for sigmoid volvulus. Without signs of ischemia or perforation (peritonitis), flexible sigmoidoscopy with decompression tube placement is first-line, followed by elective sigmoid resection during the same admission to prevent recurrence.",
+        reference: "Bailey & Love's Short Practice of Surgery, 28th Ed, Ch. 72"
+      },
+      {
+        type: "case",
+        subject: "Medicine",
+        topic: "Chronic Liver Disease",
+        question: "CLINICAL PROBLEM:\nA 48-year-old man with known Hepatitis B cirrhosis is brought by family with altered sleep-wake cycle, confusion, and flapping tremor (asterixis) for 2 days. Temp: 38.2°C, BP: 96/60 mmHg, Tense ascites.\n\n1. What is your provisional diagnosis and acute precipitating event?\n2. Name two urgent bedside/diagnostic investigations.\n3. Outline the 4 key pillars of immediate management.",
+        rubric: "1. Provisional Diagnosis: Decompensated CLD with Hepatic Encephalopathy (Grade II/III), likely precipitated by Spontaneous Bacterial Peritonitis (SBP) given fever + tense ascites.\n2. Urgent Investigations: Diagnostic paracentesis (ascitic fluid neutrophil count >250/mm³ + culture), Serum electrolytes/renal function, Blood culture, LFTs/INR.\n3. Management: (a) Empirical IV Cefotaxime/Ceftriaxone for SBP + IV Albumin; (b) Oral/NG Lactulose titrated to 2-3 soft stools/day; (c) Rifaximin 550 mg BD; (d) Correct electrolyte imbalances (hypokalemia/hyponatremia) and stop sedatives/diuretics.",
+        reference: "Davidson's 24th Ed, Hepatic Encephalopathy & Ascites"
+      }
+    ];
+    document.getElementById("examTitleInput").value = "Sample Final Prof Mini-Test (CLD & Volvulus)";
+    document.getElementById("examDurationInput").value = 10;
+    document.getElementById("jsonPasteBox").value = JSON.stringify(sample, null, 2);
+  }
+
+  function startExamFromJSON() {
+    let raw = document.getElementById("jsonPasteBox").value.trim();
+    // Strip markdown code fences if copied directly from Gemini/ChatGPT
+    raw = raw.replace(/^```json\s*/i, "").replace(/^```\s*/i, "").replace(/```$/i, "").trim();
+
+    let parsed;
+    try {
+      parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed) || !parsed.length) throw new Error("Empty array");
+    } catch (e) {
+      return alert("Invalid JSON format. Ensure you pasted the full JSON array [ ... ] from Gemini/NotebookLM.");
+    }
+
+    const title = document.getElementById("examTitleInput").value.trim() || `Daily Exam (${todayISO()})`;
+    const durationMin = parseInt(document.getElementById("examDurationInput").value, 10) || 30;
+    const negMark = parseFloat(document.getElementById("negMarkInput").value) || 0;
+    const shuffle = document.getElementById("shuffleInput").value === "yes";
+
+    launchExam(title, parsed, durationMin, negMark, shuffle, false);
+  }
+
+  function startDueRevisionExam() {
+    const due = getDueMistakes();
+    if (!due.length) return alert("No spaced-repetition questions due today!");
+    const questions = due.map(m => ({ ...m.questionData, _mistakeId: m.id }));
+    launchExam(`Spaced-Repetition Review (${todayISO()})`, questions, Math.max(10, questions.length * 2), 0.25, true, true);
+  }
+
+  function launchExam(title, rawQuestions, durationMin, negMark, shuffle, isRevision) {
+    examSubmitted = false;
+    const questions = rawQuestions.map((q, idx) => {
+      const copy = JSON.parse(JSON.stringify(q));
+      copy._qid = idx;
+      copy._flagged = false;
+      copy._userAnswer = null;
+      copy._selfScore = null;
+
+      if (copy.type === "mcq" && Array.isArray(copy.options) && shuffle) {
+        const correctText = copy.options[copy.answer];
+        for (let i = copy.options.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy.options[i], copy.options[j]] = [copy.options[j], copy.options[i]];
+        }
+        copy.answer = copy.options.indexOf(correctText);
+      }
+      return copy;
+    });
+
+    currentExam = { title, questions, negMark, isRevision };
+    secondsRemaining = durationMin * 60;
+
+    document.getElementById("examSetupCard").classList.add("hidden");
+    document.getElementById("activeExamArea").classList.remove("hidden");
+    document.getElementById("examResultBanner").classList.add("hidden");
+    document.getElementById("submitExamBtn").classList.remove("hidden");
+    document.getElementById("activeExamTitle").textContent = title;
+    document.getElementById("activeExamMeta").textContent = `${questions.length} Questions • Negative Marking: -${negMark}`;
+
+    renderExamQuestions();
+    startTimer();
+  }
+
+  function startTimer() {
+    clearInterval(timerInterval);
+    updateTimerDisplay();
+    timerInterval = setInterval(() => {
+      secondsRemaining--;
+      updateTimerDisplay();
+      if (secondsRemaining <= 0) {
+        clearInterval(timerInterval);
+        alert("Time is up! Submitting your exam automatically.");
+        submitExam();
+      }
+    }, 1000);
+  }
+
+  function updateTimerDisplay() {
+    const m = Math.floor(secondsRemaining / 60).toString().padStart(2, "0");
+    const s = (secondsRemaining % 60).toString().padStart(2, "0");
+    document.getElementById("examTimer").textContent = `${m}:${s}`;
+  }
+
+  function renderExamQuestions() {
+    const container = document.getElementById("questionsContainer");
+    container.innerHTML = currentExam.questions.map((q, idx) => {
+      if (q.type === "case") {
+        return `
+          <div class="q-card" id="qcard-${idx}">
+            <div class="q-top">
+              <span class="badge badge-obs">Problem-Based Case #${idx + 1} • ${escapeHTML(q.subject || "")}</span>
+              <button class="secondary flag-btn ${q._flagged ? "flagged" : ""}" onclick="toggleFlag(${idx})">${q._flagged ? "Flagged" : "Flag for Revision"}</button>
+            </div>
+            <div class="q-stem">${escapeHTML(q.question)}</div>
+            <label>Your Structured Answer (Written / Viva Points)</label>
+            <textarea ${examSubmitted ? "disabled" : ""} oninput="currentExam.questions[${idx}]._userAnswer = this.value" placeholder="Write provisional diagnosis, differentials, investigations, and management...">${escapeHTML(q._userAnswer || "")}</textarea>
+            ${examSubmitted ? `
+              <div class="exp-box">
+                <strong>Model Marking Rubric:</strong><br/>
+                <div style="white-space:pre-line; margin:6px 0;">${escapeHTML(q.rubric || q.explanation || "")}</div>
+                <div class="muted">Ref: ${escapeHTML(q.reference || "Textbook")}</div>
+                <div style="margin-top:10px;">
+                  <label>Self-Grade (Auto-adds to Mistake Queue if &lt; 70%):</label>
+                  <select onchange="gradeCase(${idx}, this.value)">
+                    <option value="1" ${q._selfScore === 1 ? "selected" : ""}>Mastered (≥70% points covered)</option>
+                    <option value="0" ${q._selfScore === 0 ? "selected" : ""}>Needs Revision (&lt;70% — Queue for Spaced Repetition)</option>
+                  </select>
+                </div>
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }
+
+      // MCQ
+      return `
+        <div class="q-card" id="qcard-${idx}">
+          <div class="q-top">
+            <span class="badge badge-med">SBA / MCQ #${idx + 1} • ${escapeHTML(q.subject || "")} (${escapeHTML(q.topic || "")})</span>
+            <button class="secondary flag-btn ${q._flagged ? "flagged" : ""}" onclick="toggleFlag(${idx})">${q._flagged ? "Flagged" : "Flag for Revision"}</button>
+          </div>
+          <div class="q-stem">${escapeHTML(q.question)}</div>
+          <div>
+            ${q.options.map((opt, oIdx) => {
+              let cls = "";
+              if (examSubmitted) {
+                if (oIdx === q.answer) cls = "opt-correct";
+                else if (q._userAnswer === oIdx && oIdx !== q.answer) cls = "opt-wrong";
+              }
+              return `
+                <label class="opt-label ${cls}">
+                  <input type="radio" name="q_${idx}" value="${oIdx}" ${q._userAnswer === oIdx ? "checked" : ""} ${examSubmitted ? "disabled" : ""} onchange="currentExam.questions[${idx}]._userAnswer = ${oIdx}" />
+                  <span>${escapeHTML(opt)}</span>
+                </label>
+              `;
+            }).join("")}
+          </div>
+          ${examSubmitted ? `
+            <div class="exp-box">
+              <strong>${q._userAnswer === q.answer ? "✅ Correct" : (q._userAnswer === null ? "⚪ Unanswered" : "❌ Incorrect")}</strong>
+              <p style="margin:6px 0;">${escapeHTML(q.explanation || "")}</p>
+              <div class="muted">Ref: ${escapeHTML(q.reference || "Textbook")}</div>
+            </div>
+          ` : ""}
+        </div>
+      `;
+    }).join("");
+  }
+
+  function toggleFlag(idx) {
+    currentExam.questions[idx]._flagged = !currentExam.questions[idx]._flagged;
+    renderExamQuestions();
+  }
+
+  function gradeCase(idx, val) {
+    const q = currentExam.questions[idx];
+    q._selfScore = parseInt(val, 10);
+    if (q._selfScore === 0) {
+      upsertMistake(q);
+    } else if (q._mistakeId) {
+      advanceMistake(q._mistakeId);
+    }
+    saveState();
+  }
+
+  function submitExam() {
+    if (examSubmitted) return;
+    examSubmitted = true;
+    clearInterval(timerInterval);
+    document.getElementById("submitExamBtn").classList.add("hidden");
+
+    let mcqTotal = 0, mcqCorrect = 0, mcqWrong = 0, mcqUnanswered = 0;
+
+    currentExam.questions.forEach(q => {
+      if (q.type === "mcq") {
+        mcqTotal++;
+        if (q._userAnswer === null) {
+          mcqUnanswered++;
+          if (q._flagged) upsertMistake(q);
+        } else if (q._userAnswer === q.answer) {
+          mcqCorrect++;
+          if (q._mistakeId) advanceMistake(q._mistakeId);
+          else if (q._flagged) upsertMistake(q);
+        } else {
+          mcqWrong++;
+          upsertMistake(q);
+        }
+      } else {
+        // Default case self-score to 1 unless flagged; user can toggle in review
+        q._selfScore = q._flagged ? 0 : 1;
+        if (q._flagged) upsertMistake(q);
+      }
+    });
+
+    const netScore = Math.max(0, mcqCorrect - (mcqWrong * currentExam.negMark));
+    const accuracy = mcqTotal > 0 ? (mcqCorrect / mcqTotal) * 100 : 100;
+
+    state.history.push({
+      id: crypto.randomUUID(),
+      date: todayISO(),
+      title: currentExam.title,
+      mcqTotal,
+      mcqCorrect,
+      mcqWrong,
+      netScore,
+      accuracy
+    });
+
+    const banner = document.getElementById("examResultBanner");
+    banner.classList.remove("hidden");
+    banner.innerHTML = `
+      <h2>Exam Results — ${escapeHTML(currentExam.title)}</h2>
+      <div class="grid-4" style="margin-top:10px;">
+        <div class="metric-box"><div class="label">MCQ Net Score</div><div class="val">${netScore.toFixed(2)} / ${mcqTotal}</div></div>
+        <div class="metric-box"><div class="label">Correct / Wrong / Skip</div><div class="val" style="font-size:1.1rem;">${mcqCorrect} / ${mcqWrong} / ${mcqUnanswered}</div></div>
+        <div class="metric-box"><div class="label">Accuracy</div><div class="val">${accuracy.toFixed(1)}%</div></div>
+        <div class="metric-box"><div class="label">Queued for Revision</div><div class="val">${mcqWrong + currentExam.questions.filter(q => q._flagged).length}</div></div>
+      </div>
+    `;
+
+    saveState();
+    renderExamQuestions();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function resetExamView() {
+    clearInterval(timerInterval);
+    currentExam = null;
+    document.getElementById("activeExamArea").classList.add("hidden");
+    document.getElementById("examSetupCard").classList.remove("hidden");
+  }
+
+  // =========================================================
+  // SPACED REPETITION ENGINE (DAY 1, 3, 7, 14, 30)
+  // =========================================================
+  function addDaysISO(days) {
+    const d = new Date();
+    d.setDate(d.getDate() + days);
+    const offset = d.getTimezoneOffset() * 60000;
+    return new Date(d.getTime() - offset).toISOString().split("T")[0];
+  }
+
+  function upsertMistake(q) {
+    const cleanQ = { ...q };
+    delete cleanQ._qid; delete cleanQ._flagged; delete cleanQ._userAnswer; delete cleanQ._selfScore; delete cleanQ._mistakeId;
+
+    const existing = state.mistakes.find(m => m.questionData.question === cleanQ.question);
+    if (existing) {
+      existing.stage = 0;
+      existing.mastered = false;
+      existing.nextReview = addDaysISO(SRS_INTERVALS[0]);
+    } else {
+      state.mistakes.push({
+        id: crypto.randomUUID(),
+        subject: cleanQ.subject || "Medicine",
+        topic: cleanQ.topic || "General",
+        stage: 0,
+        nextReview: addDaysISO(SRS_INTERVALS[0]),
+        mastered: false,
+        questionData: cleanQ
+      });
+    }
+  }
+
+  function advanceMistake(id) {
+    const m = state.mistakes.find(item => item.id === id);
+    if (!m) return;
+    m.stage += 1;
+    if (m.stage >= SRS_INTERVALS.length) {
+      m.mastered = true;
+    } else {
+      m.nextReview = addDaysISO(SRS_INTERVALS[m.stage]);
+    }
+  }
+
+  function deleteMistake(id) {
+    state.mistakes = state.mistakes.filter(m => m.id !== id);
+    saveState();
+  }
+
+  function renderMistakes() {
+    const tbody = document.getElementById("mistakesTableBody");
+    const active = state.mistakes.filter(m => !m.mastered).sort((a, b) => a.nextReview.localeCompare(b.nextReview));
+
+    if (!active.length) {
+      tbody.innerHTML = `<tr><td colspan="5" class="muted">No active mistakes in your queue. Wrong or flagged questions will appear here automatically.</td></tr>`;
+      return;
+    }
+
+    const today = todayISO();
+    tbody.innerHTML = active.map(m => {
+      const isDue = m.nextReview <= today;
+      return `
+        <tr>
+          <td><strong>${escapeHTML(m.subject)}</strong><br/><span class="muted">${escapeHTML(m.topic)}</span></td>
+          <td>${escapeHTML(m.questionData.question.slice(0, 110))}...</td>
+          <td>Day ${SRS_INTERVALS[m.stage]}</td>
+          <td><span class="badge ${isDue ? "badge-surg" : "badge-pending"}">${isDue ? "DUE TODAY" : m.nextReview}</span></td>
+          <td><button class="danger" style="padding:4px 8px;font-size:0.78rem;" onclick="deleteMistake('${m.id}')">Remove</button></td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  // =========================================================
+  // SUPABASE CLOUD SYNC (OPTIONAL MULTI-DEVICE)
+  // =========================================================
+  function initSupabase() {
+    const url = localStorage.getItem("sb_url");
+    const key = localStorage.getItem("sb_key");
+    if (url) document.getElementById("sbUrl").value = url;
+    if (key) document.getElementById("sbKey").value = key;
+
+    if (url && key && window.supabase) {
+      sbClient = window.supabase.createClient(url, key);
+      sbClient.auth.getSession().then(({ data }) => {
+        if (data?.session?.user) handleSignedIn(data.session.user);
+      });
+    }
+  }
+
+  function saveSupabaseConfig() {
+    const url = document.getElementById("sbUrl").value.trim();
+    const key = document.getElementById("sbKey").value.trim();
+    if (!url || !key) return alert("Enter both Supabase URL and Anon Key.");
+    localStorage.setItem("sb_url", url);
+    localStorage.setItem("sb_key", key);
+    initSupabase();
+    alert("Supabase credentials saved! Now sign in below.");
+  }
+
+  async function sbSignUp() {
+    if (!sbClient) return alert("Save Supabase URL and Key first.");
+    const email = document.getElementById("authEmail").value.trim();
+    const password = document.getElementById("authPassword").value;
+    const { data, error } = await sbClient.auth.signUp({ email, password });
+    if (error) return alert(error.message);
+    alert("Account created! Check your email if confirmation is enabled, or click Sign In.");
+  }
+
+  async function sbSignIn() {
+    if (!sbClient) return alert("Save Supabase URL and Key first.");
+    const email = document.getElementById("authEmail").value.trim();
+    const password = document.getElementById("authPassword").value;
+    const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
+    if (error) return alert(error.message);
+    handleSignedIn(data.user);
+    await pullCloudToLocal();
+  }
+
+  async function sbSignOut() {
+    if (sbClient) await sbClient.auth.signOut();
+    currentUser = null;
+    document.getElementById("authLoggedIn").classList.add("hidden");
+    document.getElementById("authLoggedOut").classList.remove("hidden");
+    document.getElementById("syncStatus").textContent = "Local Only";
+  }
+
+  function handleSignedIn(user) {
+    currentUser = user;
+    document.getElementById("authLoggedOut").classList.add("hidden");
+    document.getElementById("authLoggedIn").classList.remove("hidden");
+    document.getElementById("userEmailLabel").textContent = user.email;
+    document.getElementById("syncStatus").textContent = "Cloud Synced";
+  }
+
+  async function pushLocalToCloud(silent = false) {
+    if (!sbClient || !currentUser) return;
+    const { error } = await sbClient.from("study_hub_state").upsert({
+      user_id: currentUser.id,
+      payload: state,
+      updated_at: new Date().toISOString()
+    });
+    if (!silent) {
+      if (error) alert("Sync error: " + error.message);
+      else alert("Pushed local data to Supabase cloud!");
+    }
+  }
+
+  async function pullCloudToLocal() {
+    if (!sbClient || !currentUser) return;
+    const { data, error } = await sbClient
+      .from("study_hub_state")
+      .select("payload")
+      .eq("user_id", currentUser.id)
+      .single();
+
+    if (error && error.code !== "PGRST116") return alert("Pull error: " + error.message);
+    if (data?.payload) {
+      state = {
+        schedule: data.payload.schedule || [],
+        mistakes: data.payload.mistakes || [],
+        history: data.payload.history || []
+      };
+      localStorage.setItem("mbbs_schedule", JSON.stringify(state.schedule));
+      localStorage.setItem("mbbs_mistakes", JSON.stringify(state.mistakes));
+      localStorage.setItem("mbbs_history", JSON.stringify(state.history));
+      updateDashboardMetrics();
+      renderSchedule();
+      renderMistakes();
+      alert("Synced latest data from cloud!");
+    }
+  }
+
+  function escapeHTML(str) {
+    return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  }
+
+  // Boot
+  document.getElementById("schedDate").value = todayISO();
+  updateCountdown();
+  updateDashboardMetrics();
+  renderSchedule();
+  renderMistakes();
+  initSupabase();
+</script>
+</body>
+</html>
