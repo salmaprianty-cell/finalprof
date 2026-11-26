@@ -407,7 +407,7 @@
       <div class="card">
         <h2>1. Connect Supabase (Free Multi-Device Sync)</h2>
         <p class="muted" style="margin-bottom:12px;">
-          Create a free project at <strong>supabase.com</strong>, run the SQL setup script, and paste your Project URL & Public Anon Key below.
+          Project URL and Anon Key are pre-configured for single-user sync across your MacBook, iPad, and iPhone. Update only if you rotate keys.
         </p>
         <label>Supabase Project URL</label>
         <input type="text" id="sbUrl" placeholder="https://xxxxxxxxxxxx.supabase.co" />
@@ -442,6 +442,12 @@
 </main>
 
 <script>
+  // =========================================================
+  // PRE-CONFIGURED SUPABASE CREDENTIALS (SINGLE-USER SYNC)
+  // =========================================================
+  const DEFAULT_SB_URL = "https://cjkmtdqscwghrhmjdhuf.supabase.co";
+  const DEFAULT_SB_KEY = "YOUR_SUPABASE_ANON_KEY_HERE";
+
   // =========================================================
   // STATE & STORAGE
   // =========================================================
@@ -653,7 +659,6 @@
 
   function startExamFromJSON() {
     let raw = document.getElementById("jsonPasteBox").value.trim();
-    // Strip markdown code fences if copied directly from Gemini/ChatGPT
     raw = raw.replace(/^```json\s*/i, "").replace(/^```\s*/i, "").replace(/```$/i, "").trim();
 
     let parsed;
@@ -764,7 +769,6 @@
         `;
       }
 
-      // MCQ
       return `
         <div class="q-card" id="qcard-${idx}">
           <div class="q-top">
@@ -838,7 +842,6 @@
           upsertMistake(q);
         }
       } else {
-        // Default case self-score to 1 unless flagged; user can toggle in review
         q._selfScore = q._flagged ? 0 : 1;
         if (q._flagged) upsertMistake(q);
       }
@@ -955,13 +958,20 @@
   }
 
   // =========================================================
-  // SUPABASE CLOUD SYNC (OPTIONAL MULTI-DEVICE)
+  // SUPABASE CLOUD SYNC (PRE-FILLED + AUTO-INIT)
   // =========================================================
+  function getEffectiveSupabaseConfig() {
+    const savedUrl = (localStorage.getItem("sb_url") || "").trim();
+    const savedKey = (localStorage.getItem("sb_key") || "").trim();
+    const url = savedUrl || DEFAULT_SB_URL;
+    const key = savedKey || (DEFAULT_SB_KEY !== "sb_publishable_w1LM26W7Q8AUsqCeMK-B0w_4lzeqb_b" ? DEFAULT_SB_KEY : "");
+    return { url, key };
+  }
+
   function initSupabase() {
-    const url = localStorage.getItem("sb_url");
-    const key = localStorage.getItem("sb_key");
-    if (url) document.getElementById("sbUrl").value = url;
-    if (key) document.getElementById("sbKey").value = key;
+    const { url, key } = getEffectiveSupabaseConfig();
+    document.getElementById("sbUrl").value = url;
+    document.getElementById("sbKey").value = key;
 
     if (url && key && window.supabase) {
       sbClient = window.supabase.createClient(url, key);
@@ -978,20 +988,22 @@
     localStorage.setItem("sb_url", url);
     localStorage.setItem("sb_key", key);
     initSupabase();
-    alert("Supabase credentials saved! Now sign in below.");
+    alert("Supabase credentials saved! Now sign in with your email and password.");
   }
 
   async function sbSignUp() {
-    if (!sbClient) return alert("Save Supabase URL and Key first.");
+    if (!sbClient) initSupabase();
+    if (!sbClient) return alert("Save or set your Supabase Anon Key first.");
     const email = document.getElementById("authEmail").value.trim();
     const password = document.getElementById("authPassword").value;
-    const { data, error } = await sbClient.auth.signUp({ email, password });
+    const { error } = await sbClient.auth.signUp({ email, password });
     if (error) return alert(error.message);
     alert("Account created! Check your email if confirmation is enabled, or click Sign In.");
   }
 
   async function sbSignIn() {
-    if (!sbClient) return alert("Save Supabase URL and Key first.");
+    if (!sbClient) initSupabase();
+    if (!sbClient) return alert("Save or set your Supabase Anon Key first.");
     const email = document.getElementById("authEmail").value.trim();
     const password = document.getElementById("authPassword").value;
     const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
