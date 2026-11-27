@@ -295,7 +295,7 @@
       <div class="card">
         <h2>Bulk Import Schedule (CSV)</h2>
         <p class="muted" style="margin-bottom:8px;">Format: <code>YYYY-MM-DD,Subject,Topic,Reference</code> (one per line)</p>
-        <textarea id="csvImportBox" placeholder="2026-11-27,Medicine,CLD & Portal Hypertension,Davidson Ch 24&#10;2026-11-28,Surgery,Acute Intestinal Obstruction,Bailey & Love Ch 72&#10;2026-11-29,Obs & Gynae,Placenta Previa & Abruptio,DC Dutta Ch 18"></textarea>
+        <textarea id="csvImportBox" placeholder="2026-11-28,Medicine,CLD & Portal Hypertension,Davidson Ch 24&#10;2026-11-29,Surgery,Acute Intestinal Obstruction,Bailey & Love Ch 72&#10;2026-11-30,Obs & Gynae,Placenta Previa & Abruptio,DC Dutta Ch 18"></textarea>
         <button class="secondary" onclick="importCSV()">Import CSV Rows</button>
       </div>
     </div>
@@ -457,9 +457,9 @@
   <section id="tab-sync" class="tab-panel">
     <div class="grid-2">
       <div class="card">
-        <h2>1. Connect Supabase (Free Multi-Device Sync)</h2>
+        <h2>1. Connect Supabase (Automatic Multi-Device Sync)</h2>
         <p class="muted" style="margin-bottom:12px;">
-          Project URL and Anon Key are pre-configured for single-user sync across your MacBook, iPad, and iPhone. Update only if you rotate keys.
+          Project URL and Anon Key are pre-configured. Data syncs automatically on open, tab focus, and after every exam or schedule change.
         </p>
         <label>Supabase Project URL</label>
         <input type="text" id="sbUrl" placeholder="https://xxxxxxxxxxxx.supabase.co" />
@@ -478,13 +478,15 @@
           <div class="btn-row">
             <button onclick="sbSignIn()">Sign In</button>
             <button class="secondary" onclick="sbSignUp()">Create Account</button>
+            <button class="secondary" onclick="sbForgotPassword()">Forgot Password</button>
           </div>
         </div>
         <div id="authLoggedIn" class="hidden">
           <p style="margin-bottom:12px;">Signed in as: <strong id="userEmailLabel"></strong></p>
+          <p class="muted" style="margin-bottom:12px;">Auto-sync is active. Use manual buttons below only if you want to force an immediate push or pull.</p>
           <div class="btn-row">
-            <button onclick="pushLocalToCloud()">Push Local Data to Cloud</button>
-            <button class="secondary" onclick="pullCloudToLocal()">Pull Cloud Data</button>
+            <button onclick="pushLocalToCloud(false)">Force Push to Cloud</button>
+            <button class="secondary" onclick="pullCloudToLocal(false)">Force Pull from Cloud</button>
             <button class="danger" onclick="sbSignOut()">Sign Out</button>
           </div>
         </div>
@@ -510,7 +512,7 @@
     schedule: JSON.parse(localStorage.getItem("mbbs_schedule") || "[]"),
     mistakes: JSON.parse(localStorage.getItem("mbbs_mistakes") || "[]"),
     history: JSON.parse(localStorage.getItem("mbbs_history") || "[]"),
-    analytics: JSON.parse(localStorage.getItem("mbbs_analytics") || "{}") // { "Subject||Topic": { subject, topic, correct, total } }
+    analytics: JSON.parse(localStorage.getItem("mbbs_analytics") || "{}")
   };
 
   let currentExam = null;
@@ -519,6 +521,16 @@
   let examSubmitted = false;
   let sbClient = null;
   let currentUser = null;
+  let realtimeChannel = null;
+
+  function setSyncPill(text) {
+    const el = document.getElementById("syncStatus");
+    if (el) el.textContent = text;
+  }
+
+  function formatTimeNow() {
+    return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  }
 
   function saveState() {
     localStorage.setItem("mbbs_schedule", JSON.stringify(state.schedule));
@@ -1163,7 +1175,7 @@ REQUIRED JSON SCHEMA:
   }
 
   // =========================================================
-  // SUPABASE CLOUD SYNC (PRE-FILLED + AUTO-INIT)
+  // AUTOMATIC TWO-WAY SUPABASE CLOUD SYNC & PASSWORD RESET
   // =========================================================
   function getEffectiveSupabaseConfig() {
     const savedUrl = (localStorage.getItem("sb_url") || "").trim();
@@ -1173,6 +1185,45 @@ REQUIRED JSON SCHEMA:
     return { url, key };
   }
 
+  function applyCloudPayload(p) {
+    state = {
+      schedule: p.schedule || [],
+      mistakes: p.mistakes || [],
+      history: p.history || [],
+      analytics: p.analytics || {}
+    };
+    localStorage.setItem("mbbs_schedule", JSON.stringify(state.schedule));
+    localStorage.setItem("mbbs_mistakes", JSON.stringify(state.mistakes));
+    localStorage.setItem("mbbs_history", JSON.stringify(state.history));
+    localStorage.setItem("mbbs_analytics", JSON.stringify(state.analytics));
+    updateDashboardMetrics();
+    renderSchedule();
+    renderMistakes();
+    renderAnalytics();
+  }
+
+  function subscribeRealtimeSync(userId) {
+    if (!sbClient || realtimeChannel) return;
+    realtimeChannel = sbClient
+      .channel("study-hub-live")
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "study_hub_state",
+          filter: `user_id=eq.${userId}`
+        },
+        (payload) => {
+          if (payload.new && payload.new.payload) {
+            applyCloudPayload(payload.new.payload);
+            setSyncPill(`Live Synced (${formatTimeNow()})`);
+          }
+        }
+      )
+      .subscribe();
+  }
+
   function initSupabase() {
     const { url, key } = getEffectiveSupabaseConfig();
     document.getElementById("sbUrl").value = url;
@@ -1180,11 +1231,22 @@ REQUIRED JSON SCHEMA:
 
     if (url && key && window.supabase) {
       sbClient = window.supabase.createClient(url, key);
-      sbClient.auth.getSession().then(({ data }) => {
-        if (data?.session?.user) handleSignedIn(data.session.user);
+      sbClient.auth.getSession().then(async ({ data }) => {
+        if (data?.session?.user) {
+          handleSignedIn(data.session.user);
+          await pullCloudToLocal(true);
+          subscribeRealtimeSync(data.session.user.id);
+        }
       });
     }
   }
+
+  // Auto-pull whenever returning to this browser tab on iPhone/iPad/Mac
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && sbClient && currentUser) {
+      pullCloudToLocal(true);
+    }
+  });
 
   function saveSupabaseConfig() {
     const url = document.getElementById("sbUrl").value.trim();
@@ -1214,15 +1276,34 @@ REQUIRED JSON SCHEMA:
     const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
     if (error) return alert(error.message);
     handleSignedIn(data.user);
-    await pullCloudToLocal();
+    await pullCloudToLocal(true);
+    subscribeRealtimeSync(data.user.id);
+  }
+
+  async function sbForgotPassword() {
+    if (!sbClient) initSupabase();
+    if (!sbClient) return alert("Save or set your Supabase Anon Key first.");
+    const email = document.getElementById("authEmail").value.trim();
+    if (!email) return alert("Enter your account email in the Email box first, then click Forgot Password.");
+
+    const redirectTo = window.location.origin + window.location.pathname;
+    const { error } = await sbClient.auth.resetPasswordForEmail(email, { redirectTo });
+    if (error) return alert("Reset error: " + error.message);
+    alert("Password reset link sent! Check your email inbox.");
   }
 
   async function sbSignOut() {
-    if (sbClient) await sbClient.auth.signOut();
+    if (sbClient) {
+      if (realtimeChannel) {
+        await sbClient.removeChannel(realtimeChannel);
+        realtimeChannel = null;
+      }
+      await sbClient.auth.signOut();
+    }
     currentUser = null;
     document.getElementById("authLoggedIn").classList.add("hidden");
     document.getElementById("authLoggedOut").classList.remove("hidden");
-    document.getElementById("syncStatus").textContent = "Local Only";
+    setSyncPill("Local Only");
   }
 
   function handleSignedIn(user) {
@@ -1230,47 +1311,46 @@ REQUIRED JSON SCHEMA:
     document.getElementById("authLoggedOut").classList.add("hidden");
     document.getElementById("authLoggedIn").classList.remove("hidden");
     document.getElementById("userEmailLabel").textContent = user.email;
-    document.getElementById("syncStatus").textContent = "Cloud Synced";
+    setSyncPill(`Cloud Synced (${formatTimeNow()})`);
   }
 
   async function pushLocalToCloud(silent = false) {
     if (!sbClient || !currentUser) return;
+    setSyncPill("Syncing...");
     const { error } = await sbClient.from("study_hub_state").upsert({
       user_id: currentUser.id,
       payload: state,
       updated_at: new Date().toISOString()
     });
-    if (!silent) {
-      if (error) alert("Sync error: " + error.message);
-      else alert("Pushed local data to Supabase cloud!");
+    if (error) {
+      setSyncPill("Sync Error");
+      if (!silent) alert("Sync error: " + error.message);
+    } else {
+      setSyncPill(`Cloud Synced (${formatTimeNow()})`);
+      if (!silent) alert("Pushed local data to Supabase cloud!");
     }
   }
 
-  async function pullCloudToLocal() {
+  async function pullCloudToLocal(silent = false) {
     if (!sbClient || !currentUser) return;
+    setSyncPill("Checking Cloud...");
     const { data, error } = await sbClient
       .from("study_hub_state")
       .select("payload")
       .eq("user_id", currentUser.id)
       .single();
 
-    if (error && error.code !== "PGRST116") return alert("Pull error: " + error.message);
+    if (error && error.code !== "PGRST116") {
+      setSyncPill("Sync Error");
+      if (!silent) alert("Pull error: " + error.message);
+      return;
+    }
     if (data?.payload) {
-      state = {
-        schedule: data.payload.schedule || [],
-        mistakes: data.payload.mistakes || [],
-        history: data.payload.history || [],
-        analytics: data.payload.analytics || {}
-      };
-      localStorage.setItem("mbbs_schedule", JSON.stringify(state.schedule));
-      localStorage.setItem("mbbs_mistakes", JSON.stringify(state.mistakes));
-      localStorage.setItem("mbbs_history", JSON.stringify(state.history));
-      localStorage.setItem("mbbs_analytics", JSON.stringify(state.analytics));
-      updateDashboardMetrics();
-      renderSchedule();
-      renderMistakes();
-      renderAnalytics();
-      alert("Synced latest data from cloud!");
+      applyCloudPayload(data.payload);
+      setSyncPill(`Cloud Synced (${formatTimeNow()})`);
+      if (!silent) alert("Synced latest data from cloud!");
+    } else {
+      setSyncPill(`Cloud Ready (${formatTimeNow()})`);
     }
   }
 
