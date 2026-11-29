@@ -2,42 +2,63 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Final Prof MBBS — Daily Exam & Spaced Repetition Hub</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-2: #273549;
-      --border: #334155;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --primary: #38bdf8;
-      --primary-dark: #0284c7;
-      --success: #22c55e;
-      --danger: #ef4444;
-      --warning: #f59e0b;
-      --radius: 12px;
+      --bg: #0b0f14;
+      --surface: #131922;
+      --surface-2: #19212c;
+      --surface-hover: #1f2937;
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.24);
+      --text: #e6edf3;
+      --text-soft: #cbd5e1;
+      --muted: #8b9bb0;
+      --primary: #7dd3fc;
+      --primary-btn: #2563eb;
+      --primary-btn-hover: #1d4ed8;
+      --accent-gold: #e2c08d;
+      --success: #34d399;
+      --success-bg: rgba(52, 211, 153, 0.12);
+      --danger: #f87171;
+      --danger-bg: rgba(248, 113, 113, 0.12);
+      --warning: #fbbf24;
+      --warning-bg: rgba(251, 191, 36, 0.12);
+      --radius: 14px;
+      --radius-sm: 9px;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top center, #111827 0%, var(--bg) 55%);
       color: var(--text);
-      line-height: 1.5;
-      padding-bottom: 60px;
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
     }
+
     header {
-      background: var(--surface);
+      background: rgba(19, 25, 34, 0.85);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
-      padding: 16px 20px;
+      padding: 14px 20px;
       position: sticky;
       top: 0;
-      z-index: 20;
+      z-index: 30;
     }
+
     .header-inner {
-      max-width: 1100px;
+      max-width: 1120px;
       margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
@@ -45,126 +66,244 @@
       align-items: center;
       gap: 12px;
     }
-    .brand h1 { font-size: 1.15rem; font-weight: 700; color: var(--primary); }
-    .brand p { font-size: 0.8rem; color: var(--muted); }
-    .stats-bar { display: flex; gap: 12px; flex-wrap: wrap; }
+
+    .brand h1 {
+      font-size: 1.12rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    .brand h1 span { color: var(--accent-gold); }
+
+    .brand p {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .stats-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     .pill {
       background: var(--surface-2);
       border: 1px solid var(--border);
-      padding: 6px 12px;
+      padding: 5px 12px;
       border-radius: 999px;
-      font-size: 0.82rem;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-soft);
+    }
+
+    .pill span {
+      color: var(--primary);
       font-weight: 600;
     }
-    .pill span { color: var(--primary); }
+
     nav {
-      max-width: 1100px;
+      max-width: 1120px;
+      width: 100%;
       margin: 18px auto 0;
       padding: 0 20px;
       display: flex;
       gap: 8px;
       overflow-x: auto;
+      scrollbar-width: none;
     }
+    nav::-webkit-scrollbar { display: none; }
+
     .tab-btn {
-      background: var(--surface);
+      background: transparent;
       color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 10px 16px;
-      border-radius: var(--radius);
+      border: 1px solid transparent;
+      padding: 9px 15px;
+      border-radius: 999px;
       cursor: pointer;
-      font-weight: 600;
-      font-size: 0.88rem;
+      font-weight: 500;
+      font-size: 0.85rem;
       white-space: nowrap;
-      transition: 0.15s;
+      transition: all 0.2s ease;
+      min-height: 40px;
     }
+
+    .tab-btn:hover {
+      background: var(--surface);
+      color: var(--text);
+    }
+
     .tab-btn.active {
-      background: var(--primary-dark);
-      color: #fff;
-      border-color: var(--primary);
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--border-strong);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
     }
+
     main {
-      max-width: 1100px;
+      max-width: 1120px;
+      width: 100%;
       margin: 18px auto;
       padding: 0 20px;
+      flex: 1;
     }
-    .tab-panel { display: none; }
+
+    .tab-panel { display: none; animation: fadeIn 0.2s ease; }
     .tab-panel.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 20px;
+      padding: 22px;
       margin-bottom: 18px;
+      box-shadow: var(--shadow);
     }
-    .card h2 { font-size: 1.05rem; margin-bottom: 12px; color: #fff; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+
+    .card h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      margin-bottom: 14px;
+      color: var(--text);
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+
     .metric-box {
       background: var(--surface-2);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
+      border-radius: 12px;
+      padding: 14px 16px;
     }
-    .metric-box .label { font-size: 0.78rem; color: var(--muted); }
-    .metric-box .val { font-size: 1.5rem; font-weight: 700; margin-top: 4px; }
-    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+
+    .metric-box .label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .metric-box .val {
+      font-size: 1.35rem;
+      font-weight: 600;
+      margin-top: 4px;
+      color: var(--text);
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
     input, select, textarea {
       width: 100%;
       background: var(--bg);
       color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
       padding: 10px 12px;
       font-size: 0.9rem;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
       font-family: inherit;
+      min-height: 42px;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
     }
-    textarea { min-height: 110px; resize: vertical; }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(125, 211, 252, 0.12);
+    }
+
+    textarea { min-height: 112px; resize: vertical; }
+
     button {
-      background: var(--primary-dark);
+      background: var(--primary-btn);
       color: #fff;
-      border: none;
+      border: 1px solid rgba(255, 255, 255, 0.08);
       padding: 10px 16px;
-      border-radius: 8px;
-      font-weight: 600;
-      font-size: 0.88rem;
+      border-radius: var(--radius-sm);
+      font-weight: 500;
+      font-size: 0.86rem;
       cursor: pointer;
-      transition: 0.15s;
+      min-height: 42px;
+      transition: all 0.18s ease;
     }
-    button:hover { opacity: 0.92; }
-    button.secondary { background: var(--surface-2); border: 1px solid var(--border); }
-    button.danger { background: var(--danger); }
-    button.success { background: var(--success); color: #052e16; }
+
+    button:hover { background: var(--primary-btn-hover); transform: translateY(-1px); }
+    button:active { transform: translateY(0); }
+
+    button.secondary {
+      background: var(--surface-2);
+      color: var(--text-soft);
+      border: 1px solid var(--border-strong);
+    }
+    button.secondary:hover { background: var(--surface-hover); color: #fff; }
+
+    button.danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid rgba(248, 113, 113, 0.25);
+    }
+    button.danger:hover { background: rgba(248, 113, 113, 0.2); }
+
+    button.success {
+      background: #059669;
+      color: #ecfdf5;
+    }
+    button.success:hover { background: #047857; }
+
     .btn-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--border); }
+    th {
+      color: var(--muted);
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    tr:hover td { background: rgba(255, 255, 255, 0.015); }
+
     .badge {
       display: inline-block;
-      padding: 3px 8px;
-      border-radius: 6px;
-      font-size: 0.75rem;
-      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
     }
-    .badge-med { background: #1d4ed8; color: #dbeafe; }
-    .badge-surg { background: #b91c1c; color: #fee2e2; }
-    .badge-obs { background: #047857; color: #d1fae5; }
-    .badge-other { background: #6d28d9; color: #ede9fe; }
-    .badge-done { background: #15803d; color: #dcfce7; }
-    .badge-pending { background: #a16207; color: #fef3c7; }
+    .badge-med { background: rgba(56, 189, 248, 0.14); color: #7dd3fc; }
+    .badge-surg { background: var(--danger-bg); color: #fca5a5; }
+    .badge-obs { background: var(--success-bg); color: #6ee7b7; }
+    .badge-other { background: rgba(192, 132, 252, 0.14); color: #d8b4fe; }
+    .badge-done { background: var(--success-bg); color: var(--success); }
+    .badge-pending { background: var(--warning-bg); color: var(--warning); }
 
     /* Analytics Bars */
-    .bar-row { margin-bottom: 12px; }
-    .bar-meta { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 4px; }
+    .bar-row { margin-bottom: 14px; }
+    .bar-meta { display: flex; justify-content: space-between; font-size: 0.84rem; margin-bottom: 6px; color: var(--text-soft); }
     .bar-track {
       width: 100%;
-      height: 10px;
+      height: 8px;
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 999px;
       overflow: hidden;
     }
-    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
 
     /* Exam Runner */
     .exam-header {
@@ -172,52 +311,109 @@
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 10px;
-      background: var(--surface-2);
-      padding: 12px 16px;
-      border-radius: 10px;
+      gap: 12px;
+      background: rgba(25, 33, 44, 0.92);
+      backdrop-filter: blur(12px);
+      padding: 14px 18px;
+      border-radius: var(--radius);
       margin-bottom: 16px;
       position: sticky;
-      top: 74px;
-      z-index: 15;
+      top: 72px;
+      z-index: 20;
+      border: 1px solid var(--border-strong);
+    }
+
+    .timer {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--accent-gold);
+      font-variant-numeric: tabular-nums;
+      background: var(--bg);
+      padding: 6px 12px;
+      border-radius: 8px;
       border: 1px solid var(--border);
     }
-    .timer { font-size: 1.2rem; font-weight: 800; color: var(--warning); font-variant-numeric: tabular-nums; }
+
     .q-card {
       background: var(--surface-2);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 16px;
+      border-radius: var(--radius);
+      padding: 18px;
       margin-bottom: 14px;
     }
-    .q-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
-    .q-stem { font-weight: 600; margin-bottom: 12px; white-space: pre-line; }
+
+    .q-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; flex-wrap: wrap; }
+    .q-stem { font-weight: 500; font-size: 0.96rem; margin-bottom: 14px; white-space: pre-line; color: var(--text); }
+
     .opt-label {
       display: flex;
       align-items: flex-start;
-      gap: 10px;
+      gap: 11px;
       background: var(--bg);
       border: 1px solid var(--border);
-      padding: 10px 12px;
-      border-radius: 8px;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
       margin-bottom: 8px;
       cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
     }
-    .opt-label input { width: auto; margin: 3px 0 0; }
-    .opt-correct { border-color: var(--success) !important; background: rgba(34, 197, 94, 0.14) !important; }
-    .opt-wrong { border-color: var(--danger) !important; background: rgba(239, 68, 68, 0.14) !important; }
+    .opt-label:hover { border-color: var(--border-strong); background: #0f151d; }
+    .opt-label input { width: auto; min-height: auto; margin: 4px 0 0; accent-color: var(--primary); }
+    .opt-correct { border-color: rgba(52, 211, 153, 0.5) !important; background: var(--success-bg) !important; }
+    .opt-wrong { border-color: rgba(248, 113, 113, 0.5) !important; background: var(--danger-bg) !important; }
+
     .exp-box {
-      margin-top: 12px;
-      padding: 12px;
+      margin-top: 14px;
+      padding: 14px;
       background: var(--bg);
       border-left: 3px solid var(--primary);
-      border-radius: 6px;
+      border-radius: 8px;
       font-size: 0.86rem;
+      color: var(--text-soft);
     }
-    .flag-btn { padding: 4px 10px; font-size: 0.78rem; }
-    .flag-btn.flagged { background: var(--warning); color: #000; }
+
+    .flag-btn { padding: 5px 11px; font-size: 0.78rem; min-height: 32px; }
+    .flag-btn.flagged { background: var(--warning-bg); color: var(--warning); border-color: rgba(251, 191, 36, 0.35); }
+
+    .auth-wrapper {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-top: 32px;
+    }
+
+    footer em {
+      color: var(--accent-gold);
+      font-style: italic;
+      font-weight: 500;
+    }
+
     .hidden { display: none !important; }
-    .muted { color: var(--muted); font-size: 0.85rem; }
+    .muted { color: var(--muted); font-size: 0.84rem; }
+
+    /* Responsive Adjustments for Mobile & Tablet */
+    @media (max-width: 680px) {
+      header { padding: 12px 14px; }
+      nav { padding: 0 14px; margin-top: 12px; }
+      main { padding: 0 14px; margin-top: 14px; }
+      .card { padding: 16px; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .grid-4 { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .metric-box .val { font-size: 1.15rem; }
+      .exam-header { top: 64px; padding: 12px; }
+      .btn-row button { flex: 1 1 auto; text-align: center; }
+    }
+
+    @media (max-width: 390px) {
+      .grid-4 { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
@@ -225,8 +421,8 @@
 <header>
   <div class="header-inner">
     <div class="brand">
-      <h1>Final Prof MBBS — Command & Exam Hub</h1>
-      <p>Target Date: 1 May 2027 • Zero-API Hybrid Engine</p>
+      <h1>Final Prof MBBS <span>•</span> Command & Exam Hub</h1>
+      <p>Target Date: 1 May 2027 • Focused Clinical Revision</p>
     </div>
     <div class="stats-bar">
       <div class="pill">Days Left: <span id="daysLeft">--</span></div>
@@ -241,7 +437,7 @@
   <button class="tab-btn" data-tab="exam">2. Daily Exam Runner</button>
   <button class="tab-btn" data-tab="mistakes">3. Mistake & Spaced Revision</button>
   <button class="tab-btn" data-tab="analytics">4. Subject & Weak Topics</button>
-  <button class="tab-btn" data-tab="sync">5. Cloud Sync (Supabase)</button>
+  <button class="tab-btn" data-tab="sync">5. Cloud Account</button>
 </nav>
 
 <main>
@@ -250,7 +446,7 @@
     <div class="grid-4" style="margin-bottom: 18px;">
       <div class="metric-box">
         <div class="label">Today's Assigned Topic</div>
-        <div class="val" id="todayTopicDisplay" style="font-size:1.05rem;">Not Scheduled</div>
+        <div class="val" id="todayTopicDisplay" style="font-size:0.98rem;">Not Scheduled</div>
       </div>
       <div class="metric-box">
         <div class="label">Syllabus Progress</div>
@@ -294,8 +490,8 @@
 
       <div class="card">
         <h2>Bulk Import Schedule (CSV)</h2>
-        <p class="muted" style="margin-bottom:8px;">Format: <code>YYYY-MM-DD,Subject,Topic,Reference</code> (one per line)</p>
-        <textarea id="csvImportBox" placeholder="2026-11-28,Medicine,CLD & Portal Hypertension,Davidson Ch 24&#10;2026-11-29,Surgery,Acute Intestinal Obstruction,Bailey & Love Ch 72&#10;2026-11-30,Obs & Gynae,Placenta Previa & Abruptio,DC Dutta Ch 18"></textarea>
+        <p class="muted" style="margin-bottom:8px;">Paste lines in <code>YYYY-MM-DD,Subject,Topic,Reference</code> format:</p>
+        <textarea id="csvImportBox" placeholder="2026-11-30,Medicine,CLD & Portal Hypertension,Davidson Ch 24&#10;2026-12-01,Surgery,Acute Intestinal Obstruction,Bailey & Love Ch 72&#10;2026-12-02,Obs & Gynae,Placenta Previa & Abruptio,DC Dutta Ch 18"></textarea>
         <button class="secondary" onclick="importCSV()">Import CSV Rows</button>
       </div>
     </div>
@@ -337,8 +533,8 @@
         <h2 style="margin:0;">Load Today's AI-Generated Exam Pack (JSON)</h2>
         <button class="secondary" onclick="autofillAndCopyPrompt()">⚡ Auto-Fill Today's Topic & Copy AI Prompt</button>
       </div>
-      <p class="muted" id="promptFeedback" style="margin-bottom:12px;">
-        Generate your daily MCQs + Problem-Based Cases in <strong>Gemini or NotebookLM</strong> (using your Google AI Plus account), paste the JSON below, and start your timed test.
+      <p class="muted" id="promptFeedback" style="margin-bottom:14px;">
+        Generate your daily MCQs + Problem-Based Cases in <strong>Gemini or NotebookLM</strong>, paste the JSON array below, and start your timed test.
       </p>
       <div class="grid-4">
         <div>
@@ -367,8 +563,8 @@
 
       <div class="btn-row">
         <button onclick="startExamFromJSON()">Start Timed Exam</button>
-        <button class="secondary" onclick="loadSampleExam()">Load Sample Quiz (Test App Now)</button>
-        <button class="secondary" onclick="startDueRevisionExam()">Start Due Spaced-Repetition Test (<span id="dueBtnCount">0</span>)</button>
+        <button class="secondary" onclick="loadSampleExam()">Load Sample Quiz</button>
+        <button class="secondary" onclick="startDueRevisionExam()">Due Spaced-Repetition (<span id="dueBtnCount">0</span>)</button>
       </div>
     </div>
 
@@ -386,7 +582,7 @@
         </div>
       </div>
 
-      <div id="examResultBanner" class="card hidden" style="border-color: var(--primary);"></div>
+      <div id="examResultBanner" class="card hidden" style="border-color: var(--border-strong);"></div>
       <div id="questionsContainer"></div>
     </div>
   </section>
@@ -394,7 +590,7 @@
   <!-- TAB 3: MISTAKE & SPACED REPETITION -->
   <section id="tab-mistakes" class="tab-panel">
     <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
         <div>
           <h2 style="margin:0;">Mistake Notebook & Spaced Repetition (Day 1 → 3 → 7 → 14 → 30)</h2>
           <p class="muted">Wrong MCQs, flagged questions, and low-scoring problem cases automatically queue here.</p>
@@ -453,23 +649,15 @@
     </div>
   </section>
 
-  <!-- TAB 5: SUPABASE CLOUD SYNC -->
+  <!-- TAB 5: CLOUD SYNC ACCOUNT -->
   <section id="tab-sync" class="tab-panel">
-    <div class="grid-2">
+    <div class="auth-wrapper">
       <div class="card">
-        <h2>1. Connect Supabase (Automatic Multi-Device Sync)</h2>
-        <p class="muted" style="margin-bottom:12px;">
-          Project URL and Anon Key are pre-configured. Data syncs automatically on open, tab focus, and after every exam or schedule change.
+        <h2>Multi-Device Cloud Sync</h2>
+        <p class="muted" style="margin-bottom:16px;">
+          Cloud backend is pre-connected. Sign in once on your MacBook, iPad, or iPhone to keep your schedule, mistakes, and exam history automatically synced.
         </p>
-        <label>Supabase Project URL</label>
-        <input type="text" id="sbUrl" placeholder="https://xxxxxxxxxxxx.supabase.co" />
-        <label>Supabase Anon Public Key</label>
-        <input type="password" id="sbKey" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..." />
-        <button onclick="saveSupabaseConfig()">Save Connection</button>
-      </div>
 
-      <div class="card">
-        <h2>2. Account Login (MacBook / iPad / iPhone)</h2>
         <div id="authLoggedOut">
           <label>Email</label>
           <input type="email" id="authEmail" placeholder="you@example.com" />
@@ -481,12 +669,13 @@
             <button class="secondary" onclick="sbForgotPassword()">Forgot Password</button>
           </div>
         </div>
+
         <div id="authLoggedIn" class="hidden">
-          <p style="margin-bottom:12px;">Signed in as: <strong id="userEmailLabel"></strong></p>
-          <p class="muted" style="margin-bottom:12px;">Auto-sync is active. Use manual buttons below only if you want to force an immediate push or pull.</p>
+          <p style="margin-bottom:10px;">Signed in as: <strong id="userEmailLabel"></strong></p>
+          <p class="muted" style="margin-bottom:16px;">Automatic two-way sync is active across your devices.</p>
           <div class="btn-row">
-            <button onclick="pushLocalToCloud(false)">Force Push to Cloud</button>
-            <button class="secondary" onclick="pullCloudToLocal(false)">Force Pull from Cloud</button>
+            <button onclick="pushLocalToCloud(false)">Force Push</button>
+            <button class="secondary" onclick="pullCloudToLocal(false)">Force Pull</button>
             <button class="danger" onclick="sbSignOut()">Sign Out</button>
           </div>
         </div>
@@ -495,9 +684,13 @@
   </section>
 </main>
 
+<footer>
+  Created by <em>Susanta Debnath</em>
+</footer>
+
 <script>
   // =========================================================
-  // PRE-CONFIGURED SUPABASE CREDENTIALS (SINGLE-USER SYNC)
+  // EMBEDDED SUPABASE CONFIGURATION (AUTO-CONNECTED)
   // =========================================================
   const DEFAULT_SB_URL = "https://cjkmtdqscwghrhmjdhuf.supabase.co";
   const DEFAULT_SB_KEY = "sb_publishable_w1LM26W7Q8AUsqCeMK-B0w_4lzeqb_b";
@@ -617,14 +810,14 @@ TODAY'S EXAM PARAMETERS:
 - Topic: ${topic}
 - Reference Textbook: ${ref}
 - Question Mix:
-  * 15 Single Best Answer (SBA) MCQs (testing diagnostic criteria, pathophysiology, contraindications, complications, and first-line investigations)
-  * 5 Clinical Vignette MCQs (short patient scenarios asking for most likely diagnosis, next best step, or key investigation)
+  * 12 Single Best Answer (SBA) MCQs (testing diagnostic criteria, pathophysiology, contraindications, complications, and first-line investigations)
+  * 4 Clinical Vignette MCQs (short patient scenarios asking for most likely diagnosis, next best step, or key investigation)
   * 2 Structured Problem-Based Clinical Cases (type: "case") resembling Final Prof written/viva problem-solving questions
 
-STRICT GROUNDING & EXAM RULES:
+STRICT GROUNDING & JSON RULES:
 1. Textbook-Only Rule: Base every question, cutoff value, drug choice, and management step strictly on the provided source text.
 2. Distractor Quality: Make all 4 MCQ options plausible, similar in length, with no "all of the above" or "none of the above".
-3. Exact Citations: Include exact chapter, heading, or page/section reference in "reference" for every item.
+3. JSON Safety: Use single quotes ('...') inside string text instead of double quotes ("), and use \\n for line breaks.
 4. Valid JSON Output ONLY: Return ONLY a raw JSON array starting with [ and ending with ]. No markdown commentary outside JSON.
 
 REQUIRED JSON SCHEMA:
@@ -652,11 +845,11 @@ REQUIRED JSON SCHEMA:
     try {
       await navigator.clipboard.writeText(promptText);
       document.getElementById("promptFeedback").innerHTML =
-        `✅ Auto-filled <strong>${escapeHTML(subject)}: ${escapeHTML(topic)}</strong> and copied the Gemini/NotebookLM prompt to your clipboard! Paste it into your AI, then paste the JSON reply below.`;
+        `✅ Auto-filled <strong>${escapeHTML(subject)}: ${escapeHTML(topic)}</strong> and copied the prompt to your clipboard! Paste it into Gemini/NotebookLM, then paste the JSON output below.`;
     } catch (e) {
       document.getElementById("jsonPasteBox").value = promptText;
       document.getElementById("promptFeedback").innerHTML =
-        `⚠️ Clipboard blocked by browser—placed the prompt in the box below. Copy it, paste into Gemini/NotebookLM, then replace with the JSON output.`;
+        `⚠️ Clipboard blocked—placed the prompt in the box below. Copy it, paste into Gemini/NotebookLM, then replace with the JSON output.`;
     }
   }
 
@@ -678,7 +871,10 @@ REQUIRED JSON SCHEMA:
   }
 
   function importCSV() {
-    const lines = document.getElementById("csvImportBox").value.trim().split("\n");
+    const raw = document.getElementById("csvImportBox").value.trim();
+    if (!raw) return alert("Paste or type at least one CSV line first (YYYY-MM-DD,Subject,Topic,Reference).");
+
+    const lines = raw.split("\n");
     let added = 0;
     lines.forEach(line => {
       const parts = line.split(",").map(s => s.trim());
@@ -688,7 +884,7 @@ REQUIRED JSON SCHEMA:
           date: parts[0],
           subject: parts[1] || "Medicine",
           topic: parts[2],
-          ref: parts[3] || "",
+          ref: parts.slice(3).join(", "),
           done: false
         });
         added++;
@@ -716,7 +912,7 @@ REQUIRED JSON SCHEMA:
     const items = state.schedule.filter(s => filter === "ALL" || s.subject === filter);
 
     if (!items.length) {
-      tbody.innerHTML = `<tr><td colspan="6" class="muted">No topics scheduled yet. Add one above or import CSV.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="6" class="muted">No topics scheduled yet. Add one above or import CSV rows.</td></tr>`;
       return;
     }
 
@@ -731,9 +927,9 @@ REQUIRED JSON SCHEMA:
           <td>${escapeHTML(s.topic)}</td>
           <td class="muted">${escapeHTML(s.ref || "-")}</td>
           <td><span class="badge ${s.done ? "badge-done" : "badge-pending"}">${s.done ? "Completed" : "Pending"}</span></td>
-          <td>
-            <button class="secondary" style="padding:4px 8px;font-size:0.78rem;" onclick="toggleScheduleDone('${s.id}')">${s.done ? "Undo" : "Done"}</button>
-            <button class="danger" style="padding:4px 8px;font-size:0.78rem;" onclick="deleteScheduleItem('${s.id}')">X</button>
+          <td style="white-space:nowrap;">
+            <button class="secondary" style="padding:5px 10px;font-size:0.78rem;min-height:32px;" onclick="toggleScheduleDone('${s.id}')">${s.done ? "Undo" : "Done"}</button>
+            <button class="danger" style="padding:5px 10px;font-size:0.78rem;min-height:32px;" onclick="deleteScheduleItem('${s.id}')">Remove</button>
           </td>
         </tr>
       `;
@@ -789,16 +985,30 @@ REQUIRED JSON SCHEMA:
     document.getElementById("jsonPasteBox").value = JSON.stringify(sample, null, 2);
   }
 
-  function startExamFromJSON() {
-    let raw = document.getElementById("jsonPasteBox").value.trim();
-    raw = raw.replace(/^```json\s*/i, "").replace(/^```\s*/i, "").replace(/```$/i, "").trim();
+  function extractJsonArray(text) {
+    const cleaned = text.trim()
+      .replace(/^```json\s*/i, "")
+      .replace(/^```\s*/i, "")
+      .replace(/```$/i, "")
+      .trim();
 
+    const start = cleaned.indexOf("[");
+    const end = cleaned.lastIndexOf("]");
+    if (start === -1 || end === -1 || end <= start) {
+      throw new Error("No JSON array brackets found");
+    }
+    return cleaned.slice(start, end + 1);
+  }
+
+  function startExamFromJSON() {
+    const raw = document.getElementById("jsonPasteBox").value;
     let parsed;
     try {
-      parsed = JSON.parse(raw);
+      const jsonSlice = extractJsonArray(raw);
+      parsed = JSON.parse(jsonSlice);
       if (!Array.isArray(parsed) || !parsed.length) throw new Error("Empty array");
     } catch (e) {
-      return alert("Invalid JSON format. Ensure you pasted the full JSON array [ ... ] from Gemini/NotebookLM.");
+      return alert("Invalid JSON format. Ensure you pasted the full JSON array [ ... ] from Gemini or NotebookLM.");
     }
 
     const title = document.getElementById("examTitleInput").value.trim() || `Daily Exam (${todayISO()})`;
@@ -1097,7 +1307,7 @@ REQUIRED JSON SCHEMA:
           <td>${escapeHTML(m.questionData.question.slice(0, 110))}...</td>
           <td>Day ${SRS_INTERVALS[m.stage]}</td>
           <td><span class="badge ${isDue ? "badge-surg" : "badge-pending"}">${isDue ? "DUE TODAY" : m.nextReview}</span></td>
-          <td><button class="danger" style="padding:4px 8px;font-size:0.78rem;" onclick="deleteMistake('${m.id}')">Remove</button></td>
+          <td><button class="danger" style="padding:5px 10px;font-size:0.78rem;min-height:32px;" onclick="deleteMistake('${m.id}')">Remove</button></td>
         </tr>
       `;
     }).join("");
@@ -1150,15 +1360,15 @@ REQUIRED JSON SCHEMA:
     const weakList = ranked.filter(r => r.pct < 65);
     weakEl.innerHTML = weakList.length
       ? weakList.slice(0, 6).map(w => `
-          <div style="padding:10px 12px; background:rgba(239,68,68,0.12); border:1px solid var(--danger); border-radius:8px; margin-bottom:8px;">
-            <div style="display:flex; justify-content:space-between;">
+          <div style="padding:11px 14px; background:var(--danger-bg); border:1px solid rgba(248,113,113,0.35); border-radius:10px; margin-bottom:8px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
               <strong>${escapeHTML(w.topic)}</strong>
               <span class="badge badge-surg">${w.pct.toFixed(0)}%</span>
             </div>
-            <div class="muted">${escapeHTML(w.subject)} • ${w.correct}/${w.total} correct</div>
+            <div class="muted" style="margin-top:2px;">${escapeHTML(w.subject)} • ${w.correct}/${w.total} correct</div>
           </div>
         `).join("")
-      : `<p class="muted">✅ All attempted topics are currently at or above 65% accuracy.</p>`;
+      : `<p class="muted">All attempted topics are currently at or above 65% accuracy.</p>`;
 
     tbody.innerHTML = ranked.map(r => {
       const isWeak = r.pct < 65;
@@ -1177,14 +1387,6 @@ REQUIRED JSON SCHEMA:
   // =========================================================
   // AUTOMATIC TWO-WAY SUPABASE CLOUD SYNC & PASSWORD RESET
   // =========================================================
-  function getEffectiveSupabaseConfig() {
-    const savedUrl = (localStorage.getItem("sb_url") || "").trim();
-    const savedKey = (localStorage.getItem("sb_key") || "").trim();
-    const url = savedUrl || DEFAULT_SB_URL;
-    const key = savedKey || (DEFAULT_SB_KEY !== "sb_publishable_w1LM26W7Q8AUsqCeMK-B0w_4lzeqb_b" ? DEFAULT_SB_KEY : "sb_publishable_w1LM26W7Q8AUsqCeMK-B0w_4lzeqb_b");
-    return { url, key };
-  }
-
   function applyCloudPayload(p) {
     state = {
       schedule: p.schedule || [],
@@ -1225,12 +1427,8 @@ REQUIRED JSON SCHEMA:
   }
 
   function initSupabase() {
-    const { url, key } = getEffectiveSupabaseConfig();
-    document.getElementById("sbUrl").value = url;
-    document.getElementById("sbKey").value = key;
-
-    if (url && key && window.supabase) {
-      sbClient = window.supabase.createClient(url, key);
+    if (DEFAULT_SB_URL && DEFAULT_SB_KEY && DEFAULT_SB_KEY !== "YOUR_SUPABASE_ANON_KEY_HERE" && window.supabase) {
+      sbClient = window.supabase.createClient(DEFAULT_SB_URL, DEFAULT_SB_KEY);
       sbClient.auth.getSession().then(async ({ data }) => {
         if (data?.session?.user) {
           handleSignedIn(data.session.user);
@@ -1241,26 +1439,15 @@ REQUIRED JSON SCHEMA:
     }
   }
 
-  // Auto-pull whenever returning to this browser tab on iPhone/iPad/Mac
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible" && sbClient && currentUser) {
       pullCloudToLocal(true);
     }
   });
 
-  function saveSupabaseConfig() {
-    const url = document.getElementById("sbUrl").value.trim();
-    const key = document.getElementById("sbKey").value.trim();
-    if (!url || !key) return alert("Enter both Supabase URL and Anon Key.");
-    localStorage.setItem("sb_url", url);
-    localStorage.setItem("sb_key", key);
-    initSupabase();
-    alert("Supabase credentials saved! Now sign in with your email and password.");
-  }
-
   async function sbSignUp() {
     if (!sbClient) initSupabase();
-    if (!sbClient) return alert("Save or set your Supabase Anon Key first.");
+    if (!sbClient) return alert("Supabase API key is not configured in index.html yet.");
     const email = document.getElementById("authEmail").value.trim();
     const password = document.getElementById("authPassword").value;
     const { error } = await sbClient.auth.signUp({ email, password });
@@ -1270,7 +1457,7 @@ REQUIRED JSON SCHEMA:
 
   async function sbSignIn() {
     if (!sbClient) initSupabase();
-    if (!sbClient) return alert("Save or set your Supabase Anon Key first.");
+    if (!sbClient) return alert("Supabase API key is not configured in index.html yet.");
     const email = document.getElementById("authEmail").value.trim();
     const password = document.getElementById("authPassword").value;
     const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
@@ -1282,7 +1469,7 @@ REQUIRED JSON SCHEMA:
 
   async function sbForgotPassword() {
     if (!sbClient) initSupabase();
-    if (!sbClient) return alert("Save or set your Supabase Anon Key first.");
+    if (!sbClient) return alert("Supabase API key is not configured in index.html yet.");
     const email = document.getElementById("authEmail").value.trim();
     if (!email) return alert("Enter your account email in the Email box first, then click Forgot Password.");
 
