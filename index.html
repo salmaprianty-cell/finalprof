@@ -32,7 +32,6 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
     html { scroll-behavior: smooth; }
 
     body {
@@ -67,27 +66,11 @@
       gap: 12px;
     }
 
-    .brand h1 {
-      font-size: 1.12rem;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-      color: var(--text);
-    }
-
+    .brand h1 { font-size: 1.12rem; font-weight: 600; letter-spacing: -0.01em; color: var(--text); }
     .brand h1 span { color: var(--accent-gold); }
+    .brand p { font-size: 0.78rem; color: var(--muted); margin-top: 1px; }
 
-    .brand p {
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-top: 1px;
-    }
-
-    .stats-bar {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
+    .stats-bar { display: flex; gap: 8px; flex-wrap: wrap; }
     .pill {
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -97,11 +80,7 @@
       font-weight: 500;
       color: var(--text-soft);
     }
-
-    .pill span {
-      color: var(--primary);
-      font-weight: 600;
-    }
+    .pill span { color: var(--primary); font-weight: 600; }
 
     nav {
       max-width: 1120px;
@@ -128,12 +107,7 @@
       transition: all 0.2s ease;
       min-height: 40px;
     }
-
-    .tab-btn:hover {
-      background: var(--surface);
-      color: var(--text);
-    }
-
+    .tab-btn:hover { background: var(--surface); color: var(--text); }
     .tab-btn.active {
       background: var(--surface-2);
       color: var(--text);
@@ -141,14 +115,7 @@
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
     }
 
-    main {
-      max-width: 1120px;
-      width: 100%;
-      margin: 18px auto;
-      padding: 0 20px;
-      flex: 1;
-    }
-
+    main { max-width: 1120px; width: 100%; margin: 18px auto; padding: 0 20px; flex: 1; }
     .tab-panel { display: none; animation: fadeIn 0.2s ease; }
     .tab-panel.active { display: block; }
 
@@ -165,16 +132,10 @@
       margin-bottom: 18px;
       box-shadow: var(--shadow);
     }
-
-    .card h2 {
-      font-size: 1rem;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-      margin-bottom: 14px;
-      color: var(--text);
-    }
+    .card h2 { font-size: 1rem; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 14px; color: var(--text); }
 
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
     .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
 
     .metric-box {
@@ -183,28 +144,10 @@
       border-radius: 12px;
       padding: 14px 16px;
     }
+    .metric-box .label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .metric-box .val { font-size: 1.35rem; font-weight: 600; margin-top: 4px; color: var(--text); }
 
-    .metric-box .label {
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--muted);
-    }
-
-    .metric-box .val {
-      font-size: 1.35rem;
-      font-weight: 600;
-      margin-top: 4px;
-      color: var(--text);
-    }
-
-    label {
-      display: block;
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-bottom: 6px;
-      font-weight: 500;
-    }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; font-weight: 500; }
 
     input, select, textarea {
       width: 100%;
@@ -219,13 +162,11 @@
       min-height: 42px;
       transition: border-color 0.18s ease, box-shadow 0.18s ease;
     }
-
     input:focus, select:focus, textarea:focus {
       outline: none;
       border-color: var(--primary);
       box-shadow: 0 0 0 3px rgba(125, 211, 252, 0.12);
     }
-
     textarea { min-height: 112px; resize: vertical; }
 
     button {
@@ -240,41 +181,20 @@
       min-height: 42px;
       transition: all 0.18s ease;
     }
-
     button:hover { background: var(--primary-btn-hover); transform: translateY(-1px); }
     button:active { transform: translateY(0); }
-
-    button.secondary {
-      background: var(--surface-2);
-      color: var(--text-soft);
-      border: 1px solid var(--border-strong);
-    }
+    button.secondary { background: var(--surface-2); color: var(--text-soft); border: 1px solid var(--border-strong); }
     button.secondary:hover { background: var(--surface-hover); color: #fff; }
-
-    button.danger {
-      background: var(--danger-bg);
-      color: var(--danger);
-      border: 1px solid rgba(248, 113, 113, 0.25);
-    }
+    button.danger { background: var(--danger-bg); color: var(--danger); border: 1px solid rgba(248, 113, 113, 0.25); }
     button.danger:hover { background: rgba(248, 113, 113, 0.2); }
-
-    button.success {
-      background: #059669;
-      color: #ecfdf5;
-    }
+    button.success { background: #059669; color: #ecfdf5; }
     button.success:hover { background: #047857; }
 
     .btn-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 
     table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
     th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--border); }
-    th {
-      color: var(--muted);
-      font-size: 0.74rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
+    th { color: var(--muted); font-size: 0.74rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
     tr:hover td { background: rgba(255, 255, 255, 0.015); }
 
     .badge {
@@ -283,29 +203,20 @@
       border-radius: 999px;
       font-size: 0.73rem;
       font-weight: 600;
-      letter-spacing: 0.01em;
     }
     .badge-med { background: rgba(56, 189, 248, 0.14); color: #7dd3fc; }
     .badge-surg { background: var(--danger-bg); color: #fca5a5; }
     .badge-obs { background: var(--success-bg); color: #6ee7b7; }
+    .badge-tf { background: rgba(226, 192, 141, 0.16); color: var(--accent-gold); }
     .badge-other { background: rgba(192, 132, 252, 0.14); color: #d8b4fe; }
     .badge-done { background: var(--success-bg); color: var(--success); }
     .badge-pending { background: var(--warning-bg); color: var(--warning); }
 
-    /* Analytics Bars */
     .bar-row { margin-bottom: 14px; }
     .bar-meta { display: flex; justify-content: space-between; font-size: 0.84rem; margin-bottom: 6px; color: var(--text-soft); }
-    .bar-track {
-      width: 100%;
-      height: 8px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      overflow: hidden;
-    }
+    .bar-track { width: 100%; height: 8px; background: var(--bg); border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
     .bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
 
-    /* Exam Runner */
     .exam-header {
       display: flex;
       justify-content: space-between;
@@ -334,14 +245,7 @@
       border: 1px solid var(--border);
     }
 
-    .q-card {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      margin-bottom: 14px;
-    }
-
+    .q-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-bottom: 14px; }
     .q-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; flex-wrap: wrap; }
     .q-stem { font-weight: 500; font-size: 0.96rem; margin-bottom: 14px; white-space: pre-line; color: var(--text); }
 
@@ -375,10 +279,20 @@
     .flag-btn { padding: 5px 11px; font-size: 0.78rem; min-height: 32px; }
     .flag-btn.flagged { background: var(--warning-bg); color: var(--warning); border-color: rgba(251, 191, 36, 0.35); }
 
-    .auth-wrapper {
-      max-width: 480px;
-      margin: 0 auto;
+    .saved-exam-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
     }
+
+    .auth-wrapper { max-width: 480px; margin: 0 auto; }
 
     footer {
       border-top: 1px solid var(--border);
@@ -388,32 +302,23 @@
       font-size: 0.82rem;
       margin-top: 32px;
     }
-
-    footer em {
-      color: var(--accent-gold);
-      font-style: italic;
-      font-weight: 500;
-    }
+    footer em { color: var(--accent-gold); font-style: italic; font-weight: 500; }
 
     .hidden { display: none !important; }
     .muted { color: var(--muted); font-size: 0.84rem; }
 
-    /* Responsive Adjustments for Mobile & Tablet */
     @media (max-width: 680px) {
       header { padding: 12px 14px; }
       nav { padding: 0 14px; margin-top: 12px; }
       main { padding: 0 14px; margin-top: 14px; }
       .card { padding: 16px; }
-      .grid-2 { grid-template-columns: 1fr; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
       .grid-4 { grid-template-columns: repeat(2, 1fr); gap: 10px; }
       .metric-box .val { font-size: 1.15rem; }
       .exam-header { top: 64px; padding: 12px; }
       .btn-row button { flex: 1 1 auto; text-align: center; }
     }
-
-    @media (max-width: 390px) {
-      .grid-4 { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 390px) { .grid-4 { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -427,6 +332,7 @@
     <div class="stats-bar">
       <div class="pill">Days Left: <span id="daysLeft">--</span></div>
       <div class="pill">Due Reviews: <span id="dueCountBadge">0</span></div>
+      <div class="pill">Flagged: <span id="flaggedCountBadge">0</span></div>
       <div class="pill">Sync: <span id="syncStatus">Local Only</span></div>
     </div>
   </div>
@@ -434,8 +340,8 @@
 
 <nav>
   <button class="tab-btn active" data-tab="dashboard">1. Today & Schedule</button>
-  <button class="tab-btn" data-tab="exam">2. Daily Exam Runner</button>
-  <button class="tab-btn" data-tab="mistakes">3. Mistake & Spaced Revision</button>
+  <button class="tab-btn" data-tab="exam">2. Exam Builder & Runner</button>
+  <button class="tab-btn" data-tab="mistakes">3. Mistake & Flagged Queue</button>
   <button class="tab-btn" data-tab="analytics">4. Subject & Weak Topics</button>
   <button class="tab-btn" data-tab="sync">5. Cloud Account</button>
 </nav>
@@ -491,7 +397,7 @@
       <div class="card">
         <h2>Bulk Import Schedule (CSV)</h2>
         <p class="muted" style="margin-bottom:8px;">Paste lines in <code>YYYY-MM-DD,Subject,Topic,Reference</code> format:</p>
-        <textarea id="csvImportBox" placeholder="2026-11-30,Medicine,CLD & Portal Hypertension,Davidson Ch 24&#10;2026-12-01,Surgery,Acute Intestinal Obstruction,Bailey & Love Ch 72&#10;2026-12-02,Obs & Gynae,Placenta Previa & Abruptio,DC Dutta Ch 18"></textarea>
+        <textarea id="csvImportBox" placeholder="2026-12-23,Medicine,CLD & Portal Hypertension,Davidson Ch 24&#10;2026-12-24,Surgery,Acute Intestinal Obstruction,Bailey & Love Ch 72&#10;2026-12-25,Obs & Gynae,Placenta Previa & Abruptio,DC Dutta Ch 18"></textarea>
         <button class="secondary" onclick="importCSV()">Import CSV Rows</button>
       </div>
     </div>
@@ -526,46 +432,70 @@
     </div>
   </section>
 
-  <!-- TAB 2: DAILY EXAM RUNNER -->
+  <!-- TAB 2: EXAM BUILDER & RUNNER -->
   <section id="tab-exam" class="tab-panel">
     <div id="examSetupCard" class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:8px;">
-        <h2 style="margin:0;">Load Today's AI-Generated Exam Pack (JSON)</h2>
-        <button class="secondary" onclick="autofillAndCopyPrompt()">⚡ Auto-Fill Today's Topic & Copy AI Prompt</button>
+        <h2 style="margin:0;">Create / Load Exam Pack (TF + SBA + SEQ)</h2>
+        <button class="secondary" onclick="autofillAndCopyPrompt()">⚡ Auto-Fill Topic & Copy AI Prompt</button>
       </div>
       <p class="muted" id="promptFeedback" style="margin-bottom:14px;">
-        Generate your daily MCQs + Problem-Based Cases in <strong>Gemini or NotebookLM</strong>, paste the JSON array below, and start your timed test.
+        Choose how many <strong>True/False</strong>, <strong>SBA (MCQ)</strong>, and <strong>SEQ (Written Scenario)</strong> questions you want, save exams to your library, and enter them whenever you want.
       </p>
+
       <div class="grid-4">
         <div>
           <label>Exam Title / Topic</label>
-          <input type="text" id="examTitleInput" placeholder="e.g., CLD & Portal HTN Daily Test" />
+          <input type="text" id="examTitleInput" placeholder="e.g., Hepatobiliary Mixed Prof Test" />
         </div>
         <div>
           <label>Duration (Minutes)</label>
-          <input type="number" id="examDurationInput" value="30" min="1" max="180" />
+          <input type="number" id="examDurationInput" value="30" min="1" max="240" />
         </div>
         <div>
-          <label>Negative Marking (per wrong MCQ)</label>
+          <label>Negative Marking (per wrong MCQ/TF)</label>
           <input type="number" id="negMarkInput" value="0.25" step="0.05" min="0" />
         </div>
         <div>
           <label>Shuffle Options?</label>
           <select id="shuffleInput">
-            <option value="yes">Yes (Recommended)</option>
+            <option value="yes">Yes (SBA Options)</option>
             <option value="no">No</option>
           </select>
         </div>
       </div>
 
-      <label>Paste JSON Question Pack</label>
-      <textarea id="jsonPasteBox" placeholder='[{"type":"mcq","subject":"Medicine","topic":"CLD","question":"...","options":["A","B","C","D"],"answer":0,"explanation":"...","reference":"Davidson p.870"}]'></textarea>
+      <div class="grid-3">
+        <div>
+          <label>True / False Count (0 = All Available)</label>
+          <input type="number" id="tfCountInput" value="5" min="0" max="100" />
+        </div>
+        <div>
+          <label>SBA / MCQ Count (0 = All Available)</label>
+          <input type="number" id="sbaCountInput" value="10" min="0" max="150" />
+        </div>
+        <div>
+          <label>SEQ / Written Scenario Count (0 = All Available)</label>
+          <input type="number" id="seqCountInput" value="2" min="0" max="30" />
+        </div>
+      </div>
+
+      <label>Paste JSON Question Pack (<code>type</code>: <code>"tf"</code>, <code>"mcq"</code>, or <code>"seq"</code> / <code>"case"</code>)</label>
+      <textarea id="jsonPasteBox" placeholder='[{"type":"tf","subject":"Medicine","topic":"CLD","question":"Asterixis is specific to hepatic encephalopathy.","answer":true,"explanation":"...","reference":"Davidson"},{"type":"mcq","subject":"Medicine","topic":"CLD","question":"...","options":["A","B","C","D"],"answer":0,"explanation":"...","reference":"..."},{"type":"seq","subject":"Surgery","topic":"Obstruction","question":"...","rubric":"...","reference":"..."}]'></textarea>
 
       <div class="btn-row">
         <button onclick="startExamFromJSON()">Start Timed Exam</button>
-        <button class="secondary" onclick="loadSampleExam()">Load Sample Quiz</button>
+        <button class="success" onclick="saveExamToLibrary()">Save Exam for Later</button>
+        <button class="secondary" onclick="loadSampleExam()">Load Sample Mixed Quiz</button>
         <button class="secondary" onclick="startDueRevisionExam()">Due Spaced-Repetition (<span id="dueBtnCount">0</span>)</button>
       </div>
+    </div>
+
+    <!-- SAVED EXAMS LIBRARY -->
+    <div id="savedExamsCard" class="card">
+      <h2>Saved Exams Library (Enter Anytime)</h2>
+      <p class="muted" style="margin-bottom:12px;">Create exams once and re-enter them whenever you want—even across devices once synced.</p>
+      <div id="savedExamsList"></div>
     </div>
 
     <!-- ACTIVE EXAM AREA -->
@@ -578,7 +508,7 @@
         <div class="timer" id="examTimer">30:00</div>
         <div class="btn-row">
           <button class="success" id="submitExamBtn" onclick="submitExam()">Submit Exam</button>
-          <button class="secondary" onclick="resetExamView()">Exit / New Exam</button>
+          <button class="secondary" onclick="resetExamView()">Exit / Saved Exams</button>
         </div>
       </div>
 
@@ -587,23 +517,31 @@
     </div>
   </section>
 
-  <!-- TAB 3: MISTAKE & SPACED REPETITION -->
+  <!-- TAB 3: MISTAKE & FLAGGED REVISION -->
   <section id="tab-mistakes" class="tab-panel">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
         <div>
-          <h2 style="margin:0;">Mistake Notebook & Spaced Repetition (Day 1 → 3 → 7 → 14 → 30)</h2>
-          <p class="muted">Wrong MCQs, flagged questions, and low-scoring problem cases automatically queue here.</p>
+          <h2 style="margin:0;">Mistake & Flagged Revision Queue (Day 1 → 3 → 7 → 14 → 30)</h2>
+          <p class="muted">Wrong answers, SEQs needing review, and manually flagged questions are stored here for later revision.</p>
         </div>
-        <button onclick="switchTab('exam'); startDueRevisionExam();">Practice Due Questions Now</button>
+        <div class="btn-row">
+          <select id="queueFilterSelect" style="width:auto; margin:0; min-height:42px;" onchange="renderMistakes()">
+            <option value="ALL">All Queued (Mistakes + Flagged)</option>
+            <option value="FLAGGED">Flagged Only</option>
+            <option value="DUE">Due Today Only</option>
+          </select>
+          <button onclick="startFlaggedRevisionExam()">Practice Flagged</button>
+          <button class="secondary" onclick="startDueRevisionExam()">Practice Due</button>
+        </div>
       </div>
       <div style="overflow-x:auto;">
         <table>
           <thead>
             <tr>
               <th>Subject / Topic</th>
+              <th>Type & Tag</th>
               <th>Question Preview</th>
-              <th>Stage</th>
               <th>Next Review</th>
               <th>Action</th>
             </tr>
@@ -618,8 +556,8 @@
   <section id="tab-analytics" class="tab-panel">
     <div class="grid-2">
       <div class="card">
-        <h2>Subject-Wise MCQ Accuracy</h2>
-        <p class="muted" style="margin-bottom:14px;">Computed across all submitted MCQs by question subject.</p>
+        <h2>Subject-Wise Accuracy</h2>
+        <p class="muted" style="margin-bottom:14px;">Computed across all submitted True/False & SBA questions.</p>
         <div id="subjectBarsContainer"></div>
       </div>
 
@@ -655,7 +593,7 @@
       <div class="card">
         <h2>Multi-Device Cloud Sync</h2>
         <p class="muted" style="margin-bottom:16px;">
-          Cloud backend is pre-connected. Sign in once on your MacBook, iPad, or iPhone to keep your schedule, mistakes, and exam history automatically synced.
+          Cloud backend is pre-connected. Sign in once on your MacBook, iPad, or iPhone to keep your schedule, saved exams, flagged items, and history synced.
         </p>
 
         <div id="authLoggedOut">
@@ -699,13 +637,14 @@
   // STATE & STORAGE
   // =========================================================
   const FINAL_EXAM_DATE = new Date("2027-05-01T09:00:00+06:00");
-  const SRS_INTERVALS = [1, 3, 7, 14, 30]; // Days
+  const SRS_INTERVALS = [1, 3, 7, 14, 30];
 
   let state = {
     schedule: JSON.parse(localStorage.getItem("mbbs_schedule") || "[]"),
     mistakes: JSON.parse(localStorage.getItem("mbbs_mistakes") || "[]"),
     history: JSON.parse(localStorage.getItem("mbbs_history") || "[]"),
-    analytics: JSON.parse(localStorage.getItem("mbbs_analytics") || "{}")
+    analytics: JSON.parse(localStorage.getItem("mbbs_analytics") || "{}"),
+    savedExams: JSON.parse(localStorage.getItem("mbbs_saved_exams") || "[]")
   };
 
   let currentExam = null;
@@ -730,13 +669,13 @@
     localStorage.setItem("mbbs_mistakes", JSON.stringify(state.mistakes));
     localStorage.setItem("mbbs_history", JSON.stringify(state.history));
     localStorage.setItem("mbbs_analytics", JSON.stringify(state.analytics));
+    localStorage.setItem("mbbs_saved_exams", JSON.stringify(state.savedExams));
     updateDashboardMetrics();
     renderSchedule();
+    renderSavedExams();
     renderMistakes();
     renderAnalytics();
-    if (sbClient && currentUser) {
-      pushLocalToCloud(true);
-    }
+    if (sbClient && currentUser) pushLocalToCloud(true);
   }
 
   // =========================================================
@@ -750,6 +689,7 @@
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
     document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === `tab-${tabName}`));
     if (tabName === "analytics") renderAnalytics();
+    if (tabName === "exam") renderSavedExams();
   }
 
   function todayISO() {
@@ -759,8 +699,7 @@
   }
 
   function updateCountdown() {
-    const now = new Date();
-    const diffDays = Math.ceil((FINAL_EXAM_DATE - now) / (1000 * 60 * 60 * 24));
+    const diffDays = Math.ceil((FINAL_EXAM_DATE - new Date()) / (1000 * 60 * 60 * 24));
     document.getElementById("daysLeft").textContent = diffDays > 0 ? diffDays : 0;
   }
 
@@ -785,12 +724,14 @@
     }
 
     const dueCount = getDueMistakes().length;
+    const flaggedCount = state.mistakes.filter(m => !m.mastered && m.flagged).length;
     document.getElementById("dueCountBadge").textContent = dueCount;
     document.getElementById("dueBtnCount").textContent = dueCount;
+    document.getElementById("flaggedCountBadge").textContent = flaggedCount;
   }
 
   // =========================================================
-  // AUTO-FILL TODAY'S TOPIC & COPY AI PROMPT
+  // AUTO-FILL TOPIC & COPY AI PROMPT (WITH TF / SBA / SEQ COUNTS)
   // =========================================================
   async function autofillAndCopyPrompt() {
     const today = todayISO();
@@ -801,43 +742,54 @@
     const topic = item ? item.topic : "Today's Scheduled Final Prof Topic";
     const ref = item && item.ref ? item.ref : "Prescribed Final Prof Textbook";
 
+    const tfCount = parseInt(document.getElementById("tfCountInput").value, 10) || 0;
+    const sbaCount = parseInt(document.getElementById("sbaCountInput").value, 10) || 0;
+    const seqCount = parseInt(document.getElementById("seqCountInput").value, 10) || 0;
+
     document.getElementById("examTitleInput").value = `${subject} — ${topic} (${today})`;
 
-    const promptText = `You are an MBBS Final Professional Examiner (Chittagong Medical College / Bangladesh University standard). Generate a daily examination pack strictly grounded ONLY in the attached/selected textbook source(s).
+    const promptText = `You are an MBBS Final Professional Examiner. Generate a daily exam pack strictly grounded in the attached/selected textbook source(s).
 
-TODAY'S EXAM PARAMETERS:
+EXAM PARAMETERS:
 - Subject: ${subject}
 - Topic: ${topic}
-- Reference Textbook: ${ref}
-- Question Mix:
-  * 12 Single Best Answer (SBA) MCQs (testing diagnostic criteria, pathophysiology, contraindications, complications, and first-line investigations)
-  * 4 Clinical Vignette MCQs (short patient scenarios asking for most likely diagnosis, next best step, or key investigation)
-  * 2 Structured Problem-Based Clinical Cases (type: "case") resembling Final Prof written/viva problem-solving questions
+- Reference: ${ref}
+- True/False questions (type: "tf"): ${tfCount}
+- SBA / MCQ questions (type: "mcq"): ${sbaCount}
+- SEQ / Written Scenario questions (type: "seq"): ${seqCount}
 
-STRICT GROUNDING & JSON RULES:
-1. Textbook-Only Rule: Base every question, cutoff value, drug choice, and management step strictly on the provided source text.
-2. Distractor Quality: Make all 4 MCQ options plausible, similar in length, with no "all of the above" or "none of the above".
-3. JSON Safety: Use single quotes ('...') inside string text instead of double quotes ("), and use \\n for line breaks.
-4. Valid JSON Output ONLY: Return ONLY a raw JSON array starting with [ and ending with ]. No markdown commentary outside JSON.
+JSON RULES:
+1. Use single quotes ('...') inside strings instead of double quotes (").
+2. Use \\n for line breaks inside strings.
+3. Return ONLY a raw JSON array starting with [ and ending with ].
 
-REQUIRED JSON SCHEMA:
+SCHEMA:
 [
+  {
+    "type": "tf",
+    "subject": "${subject}",
+    "topic": "${topic}",
+    "question": "Statement to judge True or False.",
+    "answer": true,
+    "explanation": "Concise reasoning.",
+    "reference": "${ref}"
+  },
   {
     "type": "mcq",
     "subject": "${subject}",
     "topic": "${topic}",
-    "question": "Question stem?",
+    "question": "SBA clinical stem?",
     "options": ["Option A", "Option B", "Option C", "Option D"],
     "answer": 0,
-    "explanation": "Why correct option is right and why distractors are wrong.",
+    "explanation": "Why correct option is right.",
     "reference": "${ref}"
   },
   {
-    "type": "case",
+    "type": "seq",
     "subject": "${subject}",
     "topic": "${topic}",
-    "question": "CLINICAL PROBLEM:\\n[Scenario]\\n\\n1. Provisional diagnosis?\\n2. Differentials?\\n3. Investigations?\\n4. Management?",
-    "rubric": "1. Diagnosis: ...\\n2. Differentials: ...\\n3. Investigations: ...\\n4. Management: ...",
+    "question": "CLINICAL SCENARIO:\\n...\\n1. Diagnosis?\\n2. Investigations?\\n3. Management?",
+    "rubric": "Model marking points.",
     "reference": "${ref}"
   }
 ]`;
@@ -845,11 +797,11 @@ REQUIRED JSON SCHEMA:
     try {
       await navigator.clipboard.writeText(promptText);
       document.getElementById("promptFeedback").innerHTML =
-        `✅ Auto-filled <strong>${escapeHTML(subject)}: ${escapeHTML(topic)}</strong> and copied the prompt to your clipboard! Paste it into Gemini/NotebookLM, then paste the JSON output below.`;
+        `✅ Copied prompt for <strong>${escapeHTML(subject)}: ${escapeHTML(topic)}</strong> (${tfCount} TF, ${sbaCount} SBA, ${seqCount} SEQ).`;
     } catch (e) {
       document.getElementById("jsonPasteBox").value = promptText;
       document.getElementById("promptFeedback").innerHTML =
-        `⚠️ Clipboard blocked—placed the prompt in the box below. Copy it, paste into Gemini/NotebookLM, then replace with the JSON output.`;
+        `⚠️ Clipboard blocked—placed prompt in the box below.`;
     }
   }
 
@@ -872,11 +824,10 @@ REQUIRED JSON SCHEMA:
 
   function importCSV() {
     const raw = document.getElementById("csvImportBox").value.trim();
-    if (!raw) return alert("Paste or type at least one CSV line first (YYYY-MM-DD,Subject,Topic,Reference).");
+    if (!raw) return alert("Paste or type at least one CSV line first.");
 
-    const lines = raw.split("\n");
     let added = 0;
-    lines.forEach(line => {
+    raw.split("\n").forEach(line => {
       const parts = line.split(",").map(s => s.trim());
       if (parts.length >= 3 && parts[0] && parts[2]) {
         state.schedule.push({
@@ -912,7 +863,7 @@ REQUIRED JSON SCHEMA:
     const items = state.schedule.filter(s => filter === "ALL" || s.subject === filter);
 
     if (!items.length) {
-      tbody.innerHTML = `<tr><td colspan="6" class="muted">No topics scheduled yet. Add one above or import CSV rows.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="6" class="muted">No topics scheduled yet.</td></tr>`;
       return;
     }
 
@@ -937,51 +888,48 @@ REQUIRED JSON SCHEMA:
   }
 
   // =========================================================
-  // EXAM ENGINE (MCQ + PROBLEM-BASED CASES)
+  // EXAM BUILDER, SAVED LIBRARY & RUNNER (TF + SBA + SEQ)
   // =========================================================
   function loadSampleExam() {
     const sample = [
       {
+        type: "tf",
+        subject: "Medicine",
+        topic: "Hepatic Encephalopathy",
+        question: "Asterixis (flapping tremor) is pathognomonic for hepatic encephalopathy and never occurs in uremia.",
+        answer: false,
+        explanation: "False. Asterixis is a sign of metabolic encephalopathy, not exclusive to liver failure—it can also occur in uremia, CO2 retention, and drug toxicity.",
+        reference: "Davidson's 24th Ed, Ch. 24"
+      },
+      {
         type: "mcq",
         subject: "Medicine",
         topic: "Portal Hypertension",
-        question: "A 52-year-old man with alcoholic cirrhosis presents with massive haematemesis. After airway stabilization and IV fluid resuscitation, what is the most appropriate immediate pharmacological therapy prior to urgent endoscopy?",
+        question: "Which vasoactive drug is given immediately prior to endoscopy in suspected acute variceal haemorrhage?",
         options: [
-          "IV Terlipressin or Octreotide + IV Ceftriaxone",
-          "Oral Propranolol 40 mg stat",
-          "IV Tranexamic acid monotherapy",
-          "Oral Lactulose 30 mL via NG tube"
+          "IV Terlipressin or Octreotide",
+          "Oral Propranolol stat",
+          "IV Tranexamic acid alone",
+          "Oral Lactulose bolus"
         ],
         answer: 0,
-        explanation: "Vasoactive drugs (terlipressin or octreotide) reduce portal venous pressure and should be started immediately upon suspicion of variceal bleeding, alongside prophylactic broad-spectrum antibiotics (ceftriaxone) to reduce mortality and rebleeding. Non-selective beta-blockers (propranolol) are contraindicated during acute hemodynamic instability.",
-        reference: "Davidson's Principles & Practice of Medicine, 24th Ed, Ch. 24 (Liver Disease)"
+        explanation: "Terlipressin or octreotide reduces portal pressure rapidly alongside antibiotic prophylaxis.",
+        reference: "Davidson's 24th Ed, Ch. 24"
       },
       {
-        type: "mcq",
+        type: "seq",
         subject: "Surgery",
         topic: "Intestinal Obstruction",
-        question: "A 65-year-old man presents with colicky abdominal pain, absolute constipation, and marked abdominal distension. Plain abdominal X-ray shows a massively dilated inverted U-shaped bowel loop arising from the pelvis ('coffee-bean' sign). What is the initial management of choice in the absence of peritonitis?",
-        options: [
-          "Sigmoidoscopic decompression and rectal tube insertion",
-          "Immediate Hartmann's procedure",
-          "Barium enema reduction",
-          "High-dose IV Neostigmine"
-        ],
-        answer: 0,
-        explanation: "The 'coffee-bean' sign is classic for sigmoid volvulus. Without signs of ischemia or perforation (peritonitis), flexible sigmoidoscopy with decompression tube placement is first-line, followed by elective sigmoid resection during the same admission to prevent recurrence.",
-        reference: "Bailey & Love's Short Practice of Surgery, 28th Ed, Ch. 72"
-      },
-      {
-        type: "case",
-        subject: "Medicine",
-        topic: "Chronic Liver Disease",
-        question: "CLINICAL PROBLEM:\nA 48-year-old man with known Hepatitis B cirrhosis is brought by family with altered sleep-wake cycle, confusion, and flapping tremor (asterixis) for 2 days. Temp: 38.2°C, BP: 96/60 mmHg, Tense ascites.\n\n1. What is your provisional diagnosis and acute precipitating event?\n2. Name two urgent bedside/diagnostic investigations.\n3. Outline the 4 key pillars of immediate management.",
-        rubric: "1. Provisional Diagnosis: Decompensated CLD with Hepatic Encephalopathy (Grade II/III), likely precipitated by Spontaneous Bacterial Peritonitis (SBP) given fever + tense ascites.\n2. Urgent Investigations: Diagnostic paracentesis (ascitic fluid neutrophil count >250/mm³ + culture), Serum electrolytes/renal function, Blood culture, LFTs/INR.\n3. Management: (a) Empirical IV Cefotaxime/Ceftriaxone for SBP + IV Albumin; (b) Oral/NG Lactulose titrated to 2-3 soft stools/day; (c) Rifaximin 550 mg BD; (d) Correct electrolyte imbalances (hypokalemia/hyponatremia) and stop sedatives/diuretics.",
-        reference: "Davidson's 24th Ed, Hepatic Encephalopathy & Ascites"
+        question: "SEQ:\nA 65-year-old man presents with colicky pain, constipation, and a 'coffee-bean' sign on X-ray.\n1. Most likely diagnosis?\n2. First-line non-operative step?\n3. Definitive prevention?",
+        rubric: "1. Sigmoid volvulus.\n2. Flexible sigmoidoscopy with decompression tube (if no peritonitis).\n3. Elective sigmoid resection during same admission.",
+        reference: "Bailey & Love 28th Ed, Ch. 72"
       }
     ];
-    document.getElementById("examTitleInput").value = "Sample Final Prof Mini-Test (CLD & Volvulus)";
-    document.getElementById("examDurationInput").value = 10;
+    document.getElementById("examTitleInput").value = "Sample Mixed Exam (TF + SBA + SEQ)";
+    document.getElementById("examDurationInput").value = 15;
+    document.getElementById("tfCountInput").value = 0;
+    document.getElementById("sbaCountInput").value = 0;
+    document.getElementById("seqCountInput").value = 0;
     document.getElementById("jsonPasteBox").value = JSON.stringify(sample, null, 2);
   }
 
@@ -991,47 +939,138 @@ REQUIRED JSON SCHEMA:
       .replace(/^```\s*/i, "")
       .replace(/```$/i, "")
       .trim();
-
     const start = cleaned.indexOf("[");
     const end = cleaned.lastIndexOf("]");
-    if (start === -1 || end === -1 || end <= start) {
-      throw new Error("No JSON array brackets found");
-    }
+    if (start === -1 || end === -1 || end <= start) throw new Error("No JSON array");
     return cleaned.slice(start, end + 1);
   }
 
-  function startExamFromJSON() {
-    const raw = document.getElementById("jsonPasteBox").value;
+  function normalizeQuestionType(q) {
+    const t = (q.type || "mcq").toLowerCase();
+    if (t === "tf" || t === "true_false" || t === "true/false") return "tf";
+    if (t === "seq" || t === "case" || t === "written") return "seq";
+    return "mcq";
+  }
+
+  function applyQuestionMix(questions, tfLimit, sbaLimit, seqLimit) {
+    const tf = questions.filter(q => normalizeQuestionType(q) === "tf");
+    const sba = questions.filter(q => normalizeQuestionType(q) === "mcq");
+    const seq = questions.filter(q => normalizeQuestionType(q) === "seq");
+
+    const pick = (arr, limit) => (limit > 0 ? arr.slice(0, limit) : arr);
+    const combined = [...pick(tf, tfLimit), ...pick(sba, sbaLimit), ...pick(seq, seqLimit)];
+    return combined.length ? combined : questions;
+  }
+
+  function getSetupConfig() {
+    return {
+      title: document.getElementById("examTitleInput").value.trim() || `Exam (${todayISO()})`,
+      durationMin: parseInt(document.getElementById("examDurationInput").value, 10) || 30,
+      negMark: parseFloat(document.getElementById("negMarkInput").value) || 0,
+      shuffle: document.getElementById("shuffleInput").value === "yes",
+      tfCount: parseInt(document.getElementById("tfCountInput").value, 10) || 0,
+      sbaCount: parseInt(document.getElementById("sbaCountInput").value, 10) || 0,
+      seqCount: parseInt(document.getElementById("seqCountInput").value, 10) || 0
+    };
+  }
+
+  function saveExamToLibrary() {
     let parsed;
     try {
-      const jsonSlice = extractJsonArray(raw);
-      parsed = JSON.parse(jsonSlice);
-      if (!Array.isArray(parsed) || !parsed.length) throw new Error("Empty array");
+      parsed = JSON.parse(extractJsonArray(document.getElementById("jsonPasteBox").value));
+      if (!Array.isArray(parsed) || !parsed.length) throw new Error();
     } catch (e) {
-      return alert("Invalid JSON format. Ensure you pasted the full JSON array [ ... ] from Gemini or NotebookLM.");
+      return alert("Paste a valid JSON question array first before saving to your library.");
     }
 
-    const title = document.getElementById("examTitleInput").value.trim() || `Daily Exam (${todayISO()})`;
-    const durationMin = parseInt(document.getElementById("examDurationInput").value, 10) || 30;
-    const negMark = parseFloat(document.getElementById("negMarkInput").value) || 0;
-    const shuffle = document.getElementById("shuffleInput").value === "yes";
+    const cfg = getSetupConfig();
+    state.savedExams.unshift({
+      id: crypto.randomUUID(),
+      createdAt: todayISO(),
+      title: cfg.title,
+      durationMin: cfg.durationMin,
+      negMark: cfg.negMark,
+      shuffle: cfg.shuffle,
+      tfCount: cfg.tfCount,
+      sbaCount: cfg.sbaCount,
+      seqCount: cfg.seqCount,
+      questions: parsed
+    });
+    saveState();
+    alert(`Saved "${cfg.title}" to your library. You can enter it anytime.`);
+  }
 
-    launchExam(title, parsed, durationMin, negMark, shuffle, false);
+  function enterSavedExam(id) {
+    const saved = state.savedExams.find(e => e.id === id);
+    if (!saved) return;
+    const mixed = applyQuestionMix(saved.questions, saved.tfCount || 0, saved.sbaCount || 0, saved.seqCount || 0);
+    launchExam(saved.title, mixed, saved.durationMin || 30, saved.negMark ?? 0.25, saved.shuffle !== false);
+  }
+
+  function deleteSavedExam(id) {
+    state.savedExams = state.savedExams.filter(e => e.id !== id);
+    saveState();
+  }
+
+  function renderSavedExams() {
+    const container = document.getElementById("savedExamsList");
+    if (!state.savedExams.length) {
+      container.innerHTML = `<p class="muted">No saved exams yet. Paste JSON above and click <strong>Save Exam for Later</strong>.</p>`;
+      return;
+    }
+
+    container.innerHTML = state.savedExams.map(e => {
+      const tf = e.questions.filter(q => normalizeQuestionType(q) === "tf").length;
+      const sba = e.questions.filter(q => normalizeQuestionType(q) === "mcq").length;
+      const seq = e.questions.filter(q => normalizeQuestionType(q) === "seq").length;
+      return `
+        <div class="saved-exam-item">
+          <div>
+            <strong>${escapeHTML(e.title)}</strong>
+            <div class="muted">${e.questions.length} total (${tf} TF • ${sba} SBA • ${seq} SEQ) • ${e.durationMin} min • Saved ${e.createdAt}</div>
+          </div>
+          <div class="btn-row">
+            <button onclick="enterSavedExam('${e.id}')">Enter Exam</button>
+            <button class="danger" onclick="deleteSavedExam('${e.id}')">Delete</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function startExamFromJSON() {
+    let parsed;
+    try {
+      parsed = JSON.parse(extractJsonArray(document.getElementById("jsonPasteBox").value));
+      if (!Array.isArray(parsed) || !parsed.length) throw new Error();
+    } catch (e) {
+      return alert("Invalid JSON format. Ensure you pasted a valid JSON array [ ... ].");
+    }
+
+    const cfg = getSetupConfig();
+    const mixed = applyQuestionMix(parsed, cfg.tfCount, cfg.sbaCount, cfg.seqCount);
+    launchExam(cfg.title, mixed, cfg.durationMin, cfg.negMark, cfg.shuffle);
   }
 
   function startDueRevisionExam() {
     const due = getDueMistakes();
     if (!due.length) return alert("No spaced-repetition questions due today!");
-    const questions = due.map(m => ({ ...m.questionData, _mistakeId: m.id }));
-    launchExam(`Spaced-Repetition Review (${todayISO()})`, questions, Math.max(10, questions.length * 2), 0.25, true, true);
+    launchExam(`Spaced-Repetition Review (${todayISO()})`, due.map(m => ({ ...m.questionData, _mistakeId: m.id, _flagged: !!m.flagged })), Math.max(10, due.length * 2), 0.25, true);
   }
 
-  function launchExam(title, rawQuestions, durationMin, negMark, shuffle, isRevision) {
+  function startFlaggedRevisionExam() {
+    const flagged = state.mistakes.filter(m => !m.mastered && m.flagged);
+    if (!flagged.length) return alert("No flagged questions in your queue yet.");
+    launchExam(`Flagged Questions Revision (${todayISO()})`, flagged.map(m => ({ ...m.questionData, _mistakeId: m.id, _flagged: true })), Math.max(10, flagged.length * 2), 0.25, true);
+  }
+
+  function launchExam(title, rawQuestions, durationMin, negMark, shuffle) {
     examSubmitted = false;
     const questions = rawQuestions.map((q, idx) => {
       const copy = JSON.parse(JSON.stringify(q));
+      copy.type = normalizeQuestionType(copy);
       copy._qid = idx;
-      copy._flagged = false;
+      copy._flagged = !!copy._flagged;
       copy._userAnswer = null;
       copy._selfScore = null;
 
@@ -1046,10 +1085,11 @@ REQUIRED JSON SCHEMA:
       return copy;
     });
 
-    currentExam = { title, questions, negMark, isRevision };
+    currentExam = { title, questions, negMark };
     secondsRemaining = durationMin * 60;
 
     document.getElementById("examSetupCard").classList.add("hidden");
+    document.getElementById("savedExamsCard").classList.add("hidden");
     document.getElementById("activeExamArea").classList.remove("hidden");
     document.getElementById("examResultBanner").classList.add("hidden");
     document.getElementById("submitExamBtn").classList.remove("hidden");
@@ -1068,7 +1108,6 @@ REQUIRED JSON SCHEMA:
       updateTimerDisplay();
       if (secondsRemaining <= 0) {
         clearInterval(timerInterval);
-        alert("Time is up! Submitting your exam automatically.");
         submitExam();
       }
     }, 1000);
@@ -1083,28 +1122,58 @@ REQUIRED JSON SCHEMA:
   function renderExamQuestions() {
     const container = document.getElementById("questionsContainer");
     container.innerHTML = currentExam.questions.map((q, idx) => {
-      if (q.type === "case") {
+      const flagBtn = `<button class="secondary flag-btn ${q._flagged ? "flagged" : ""}" onclick="toggleFlag(${idx})">${q._flagged ? "★ Flagged" : "☆ Flag for Later"}</button>`;
+
+      if (q.type === "seq") {
         return `
           <div class="q-card" id="qcard-${idx}">
             <div class="q-top">
-              <span class="badge badge-obs">Problem-Based Case #${idx + 1} • ${escapeHTML(q.subject || "")}</span>
-              <button class="secondary flag-btn ${q._flagged ? "flagged" : ""}" onclick="toggleFlag(${idx})">${q._flagged ? "Flagged" : "Flag for Revision"}</button>
+              <span class="badge badge-obs">SEQ #${idx + 1} • ${escapeHTML(q.subject || "")}</span>
+              ${flagBtn}
             </div>
             <div class="q-stem">${escapeHTML(q.question)}</div>
-            <label>Your Structured Answer (Written / Viva Points)</label>
-            <textarea ${examSubmitted ? "disabled" : ""} oninput="currentExam.questions[${idx}]._userAnswer = this.value" placeholder="Write provisional diagnosis, differentials, investigations, and management...">${escapeHTML(q._userAnswer || "")}</textarea>
+            <label>Your Written Answer</label>
+            <textarea ${examSubmitted ? "disabled" : ""} oninput="currentExam.questions[${idx}]._userAnswer = this.value" placeholder="Write key diagnosis, investigations, and management points...">${escapeHTML(q._userAnswer || "")}</textarea>
             ${examSubmitted ? `
               <div class="exp-box">
-                <strong>Model Marking Rubric:</strong><br/>
+                <strong>Model Rubric:</strong><br/>
                 <div style="white-space:pre-line; margin:6px 0;">${escapeHTML(q.rubric || q.explanation || "")}</div>
                 <div class="muted">Ref: ${escapeHTML(q.reference || "Textbook")}</div>
-                <div style="margin-top:10px;">
-                  <label>Self-Grade (Auto-adds to Mistake Queue if &lt; 70%):</label>
-                  <select onchange="gradeCase(${idx}, this.value)">
-                    <option value="1" ${q._selfScore === 1 ? "selected" : ""}>Mastered (≥70% points covered)</option>
-                    <option value="0" ${q._selfScore === 0 ? "selected" : ""}>Needs Revision (&lt;70% — Queue for Spaced Repetition)</option>
-                  </select>
-                </div>
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }
+
+      if (q.type === "tf") {
+        const expected = Boolean(q.answer);
+        return `
+          <div class="q-card" id="qcard-${idx}">
+            <div class="q-top">
+              <span class="badge badge-tf">True / False #${idx + 1} • ${escapeHTML(q.subject || "")} (${escapeHTML(q.topic || "")})</span>
+              ${flagBtn}
+            </div>
+            <div class="q-stem">${escapeHTML(q.question)}</div>
+            <div>
+              ${[true, false].map(val => {
+                let cls = "";
+                if (examSubmitted) {
+                  if (val === expected) cls = "opt-correct";
+                  else if (q._userAnswer === val && val !== expected) cls = "opt-wrong";
+                }
+                return `
+                  <label class="opt-label ${cls}">
+                    <input type="radio" name="q_${idx}" ${q._userAnswer === val ? "checked" : ""} ${examSubmitted ? "disabled" : ""} onchange="currentExam.questions[${idx}]._userAnswer = ${val}" />
+                    <span>${val ? "True" : "False"}</span>
+                  </label>
+                `;
+              }).join("")}
+            </div>
+            ${examSubmitted ? `
+              <div class="exp-box">
+                <strong>${q._userAnswer === expected ? "✅ Correct" : (q._userAnswer === null ? "⚪ Unanswered" : "❌ Incorrect")} (Answer: ${expected ? "True" : "False"})</strong>
+                <p style="margin:6px 0;">${escapeHTML(q.explanation || "")}</p>
+                <div class="muted">Ref: ${escapeHTML(q.reference || "Textbook")}</div>
               </div>
             ` : ""}
           </div>
@@ -1114,8 +1183,8 @@ REQUIRED JSON SCHEMA:
       return `
         <div class="q-card" id="qcard-${idx}">
           <div class="q-top">
-            <span class="badge badge-med">SBA / MCQ #${idx + 1} • ${escapeHTML(q.subject || "")} (${escapeHTML(q.topic || "")})</span>
-            <button class="secondary flag-btn ${q._flagged ? "flagged" : ""}" onclick="toggleFlag(${idx})">${q._flagged ? "Flagged" : "Flag for Revision"}</button>
+            <span class="badge badge-med">SBA #${idx + 1} • ${escapeHTML(q.subject || "")} (${escapeHTML(q.topic || "")})</span>
+            ${flagBtn}
           </div>
           <div class="q-stem">${escapeHTML(q.question)}</div>
           <div>
@@ -1146,28 +1215,23 @@ REQUIRED JSON SCHEMA:
   }
 
   function toggleFlag(idx) {
-    currentExam.questions[idx]._flagged = !currentExam.questions[idx]._flagged;
-    renderExamQuestions();
-  }
-
-  function gradeCase(idx, val) {
     const q = currentExam.questions[idx];
-    q._selfScore = parseInt(val, 10);
-    if (q._selfScore === 0) {
-      upsertMistake(q);
+    q._flagged = !q._flagged;
+    if (q._flagged) {
+      upsertMistake(q, true);
     } else if (q._mistakeId) {
-      advanceMistake(q._mistakeId);
+      const m = state.mistakes.find(item => item.id === q._mistakeId);
+      if (m) m.flagged = false;
     }
     saveState();
+    renderExamQuestions();
   }
 
   function recordTopicStat(q, isCorrect) {
     const subj = (q.subject || "Medicine").trim();
     const topic = (q.topic || "General").trim();
     const key = `${subj}||${topic}`;
-    if (!state.analytics[key]) {
-      state.analytics[key] = { subject: subj, topic: topic, correct: 0, total: 0 };
-    }
+    if (!state.analytics[key]) state.analytics[key] = { subject: subj, topic, correct: 0, total: 0 };
     state.analytics[key].total += 1;
     if (isCorrect) state.analytics[key].correct += 1;
   }
@@ -1178,41 +1242,43 @@ REQUIRED JSON SCHEMA:
     clearInterval(timerInterval);
     document.getElementById("submitExamBtn").classList.add("hidden");
 
-    let mcqTotal = 0, mcqCorrect = 0, mcqWrong = 0, mcqUnanswered = 0;
+    let objTotal = 0, objCorrect = 0, objWrong = 0, objSkipped = 0;
 
     currentExam.questions.forEach(q => {
-      if (q.type === "mcq") {
-        mcqTotal++;
-        if (q._userAnswer === null) {
-          mcqUnanswered++;
-          recordTopicStat(q, false);
-          if (q._flagged) upsertMistake(q);
-        } else if (q._userAnswer === q.answer) {
-          mcqCorrect++;
-          recordTopicStat(q, true);
-          if (q._mistakeId) advanceMistake(q._mistakeId);
-          else if (q._flagged) upsertMistake(q);
-        } else {
-          mcqWrong++;
-          recordTopicStat(q, false);
-          upsertMistake(q);
-        }
+      if (q.type === "seq") {
+        if (q._flagged) upsertMistake(q, true);
+        return;
+      }
+
+      objTotal++;
+      const expected = q.type === "tf" ? Boolean(q.answer) : q.answer;
+
+      if (q._userAnswer === null) {
+        objSkipped++;
+        recordTopicStat(q, false);
+        if (q._flagged) upsertMistake(q, true);
+      } else if (q._userAnswer === expected) {
+        objCorrect++;
+        recordTopicStat(q, true);
+        if (q._mistakeId) advanceMistake(q._mistakeId);
+        if (q._flagged) upsertMistake(q, true);
       } else {
-        q._selfScore = q._flagged ? 0 : 1;
-        if (q._flagged) upsertMistake(q);
+        objWrong++;
+        recordTopicStat(q, false);
+        upsertMistake(q, q._flagged);
       }
     });
 
-    const netScore = Math.max(0, mcqCorrect - (mcqWrong * currentExam.negMark));
-    const accuracy = mcqTotal > 0 ? (mcqCorrect / mcqTotal) * 100 : 100;
+    const netScore = Math.max(0, objCorrect - (objWrong * currentExam.negMark));
+    const accuracy = objTotal > 0 ? (objCorrect / objTotal) * 100 : 100;
 
     state.history.push({
       id: crypto.randomUUID(),
       date: todayISO(),
       title: currentExam.title,
-      mcqTotal,
-      mcqCorrect,
-      mcqWrong,
+      mcqTotal: objTotal,
+      mcqCorrect: objCorrect,
+      mcqWrong: objWrong,
       netScore,
       accuracy
     });
@@ -1222,10 +1288,10 @@ REQUIRED JSON SCHEMA:
     banner.innerHTML = `
       <h2>Exam Results — ${escapeHTML(currentExam.title)}</h2>
       <div class="grid-4" style="margin-top:10px;">
-        <div class="metric-box"><div class="label">MCQ Net Score</div><div class="val">${netScore.toFixed(2)} / ${mcqTotal}</div></div>
-        <div class="metric-box"><div class="label">Correct / Wrong / Skip</div><div class="val" style="font-size:1.1rem;">${mcqCorrect} / ${mcqWrong} / ${mcqUnanswered}</div></div>
+        <div class="metric-box"><div class="label">Net Score (TF+SBA)</div><div class="val">${netScore.toFixed(2)} / ${objTotal}</div></div>
+        <div class="metric-box"><div class="label">Right / Wrong / Skip</div><div class="val" style="font-size:1.1rem;">${objCorrect} / ${objWrong} / ${objSkipped}</div></div>
         <div class="metric-box"><div class="label">Accuracy</div><div class="val">${accuracy.toFixed(1)}%</div></div>
-        <div class="metric-box"><div class="label">Queued for Revision</div><div class="val">${mcqWrong + currentExam.questions.filter(q => q._flagged).length}</div></div>
+        <div class="metric-box"><div class="label">Flagged Count</div><div class="val">${currentExam.questions.filter(q => q._flagged).length}</div></div>
       </div>
     `;
 
@@ -1239,10 +1305,12 @@ REQUIRED JSON SCHEMA:
     currentExam = null;
     document.getElementById("activeExamArea").classList.add("hidden");
     document.getElementById("examSetupCard").classList.remove("hidden");
+    document.getElementById("savedExamsCard").classList.remove("hidden");
+    renderSavedExams();
   }
 
   // =========================================================
-  // SPACED REPETITION ENGINE (DAY 1, 3, 7, 14, 30)
+  // SPACED REPETITION & FLAGGED QUEUE
   // =========================================================
   function addDaysISO(days) {
     const d = new Date();
@@ -1251,7 +1319,7 @@ REQUIRED JSON SCHEMA:
     return new Date(d.getTime() - offset).toISOString().split("T")[0];
   }
 
-  function upsertMistake(q) {
+  function upsertMistake(q, flagged = false) {
     const cleanQ = { ...q };
     delete cleanQ._qid; delete cleanQ._flagged; delete cleanQ._userAnswer; delete cleanQ._selfScore; delete cleanQ._mistakeId;
 
@@ -1260,16 +1328,21 @@ REQUIRED JSON SCHEMA:
       existing.stage = 0;
       existing.mastered = false;
       existing.nextReview = addDaysISO(SRS_INTERVALS[0]);
+      if (flagged) existing.flagged = true;
+      q._mistakeId = existing.id;
     } else {
+      const id = crypto.randomUUID();
       state.mistakes.push({
-        id: crypto.randomUUID(),
+        id,
         subject: cleanQ.subject || "Medicine",
         topic: cleanQ.topic || "General",
         stage: 0,
         nextReview: addDaysISO(SRS_INTERVALS[0]),
         mastered: false,
+        flagged: !!flagged,
         questionData: cleanQ
       });
+      q._mistakeId = id;
     }
   }
 
@@ -1277,11 +1350,8 @@ REQUIRED JSON SCHEMA:
     const m = state.mistakes.find(item => item.id === id);
     if (!m) return;
     m.stage += 1;
-    if (m.stage >= SRS_INTERVALS.length) {
-      m.mastered = true;
-    } else {
-      m.nextReview = addDaysISO(SRS_INTERVALS[m.stage]);
-    }
+    if (m.stage >= SRS_INTERVALS.length) m.mastered = true;
+    else m.nextReview = addDaysISO(SRS_INTERVALS[m.stage]);
   }
 
   function deleteMistake(id) {
@@ -1290,22 +1360,28 @@ REQUIRED JSON SCHEMA:
   }
 
   function renderMistakes() {
+    const filter = document.getElementById("queueFilterSelect")?.value || "ALL";
+    const today = todayISO();
     const tbody = document.getElementById("mistakesTableBody");
-    const active = state.mistakes.filter(m => !m.mastered).sort((a, b) => a.nextReview.localeCompare(b.nextReview));
 
-    if (!active.length) {
-      tbody.innerHTML = `<tr><td colspan="5" class="muted">No active mistakes in your queue. Wrong or flagged questions will appear here automatically.</td></tr>`;
+    const rows = state.mistakes
+      .filter(m => !m.mastered)
+      .filter(m => filter === "FLAGGED" ? m.flagged : filter === "DUE" ? m.nextReview <= today : true)
+      .sort((a, b) => a.nextReview.localeCompare(b.nextReview));
+
+    if (!rows.length) {
+      tbody.innerHTML = `<tr><td colspan="5" class="muted">No items match this filter.</td></tr>`;
       return;
     }
 
-    const today = todayISO();
-    tbody.innerHTML = active.map(m => {
+    tbody.innerHTML = rows.map(m => {
       const isDue = m.nextReview <= today;
+      const qType = (m.questionData.type || "mcq").toUpperCase();
       return `
         <tr>
           <td><strong>${escapeHTML(m.subject)}</strong><br/><span class="muted">${escapeHTML(m.topic)}</span></td>
-          <td>${escapeHTML(m.questionData.question.slice(0, 110))}...</td>
-          <td>Day ${SRS_INTERVALS[m.stage]}</td>
+          <td><span class="badge badge-other">${qType}</span> ${m.flagged ? '<span class="badge badge-pending">★ Flagged</span>' : ""}</td>
+          <td>${escapeHTML(m.questionData.question.slice(0, 105))}...</td>
           <td><span class="badge ${isDue ? "badge-surg" : "badge-pending"}">${isDue ? "DUE TODAY" : m.nextReview}</span></td>
           <td><button class="danger" style="padding:5px 10px;font-size:0.78rem;min-height:32px;" onclick="deleteMistake('${m.id}')">Remove</button></td>
         </tr>
@@ -1323,9 +1399,9 @@ REQUIRED JSON SCHEMA:
     const tbody = document.getElementById("topicBreakdownBody");
 
     if (!entries.length) {
-      subjBarsEl.innerHTML = `<p class="muted">Complete an exam to generate subject-wise accuracy bars.</p>`;
-      weakEl.innerHTML = `<p class="muted">No topic data yet. Topics below 65% accuracy will be highlighted here.</p>`;
-      tbody.innerHTML = `<tr><td colspan="5" class="muted">No MCQ topic stats recorded yet.</td></tr>`;
+      subjBarsEl.innerHTML = `<p class="muted">Complete a True/False or SBA exam to view subject accuracy bars.</p>`;
+      weakEl.innerHTML = `<p class="muted">Topics below 65% accuracy will appear here.</p>`;
+      tbody.innerHTML = `<tr><td colspan="5" class="muted">No topic stats recorded yet.</td></tr>`;
       return;
     }
 
@@ -1341,21 +1417,14 @@ REQUIRED JSON SCHEMA:
       const color = pct >= 75 ? "var(--success)" : pct >= 65 ? "var(--warning)" : "var(--danger)";
       return `
         <div class="bar-row">
-          <div class="bar-meta">
-            <strong>${escapeHTML(subj)}</strong>
-            <span>${pct.toFixed(1)}% (${stat.correct}/${stat.total})</span>
-          </div>
-          <div class="bar-track">
-            <div class="bar-fill" style="width:${pct.toFixed(1)}%; background:${color};"></div>
-          </div>
+          <div class="bar-meta"><strong>${escapeHTML(subj)}</strong><span>${pct.toFixed(1)}% (${stat.correct}/${stat.total})</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct.toFixed(1)}%; background:${color};"></div></div>
         </div>
       `;
     }).join("");
 
-    const ranked = entries.map(e => ({
-      ...e,
-      pct: e.total > 0 ? (e.correct / e.total) * 100 : 0
-    })).sort((a, b) => a.pct - b.pct || b.total - a.total);
+    const ranked = entries.map(e => ({ ...e, pct: e.total > 0 ? (e.correct / e.total) * 100 : 0 }))
+      .sort((a, b) => a.pct - b.pct || b.total - a.total);
 
     const weakList = ranked.filter(r => r.pct < 65);
     weakEl.innerHTML = weakList.length
@@ -1392,14 +1461,17 @@ REQUIRED JSON SCHEMA:
       schedule: p.schedule || [],
       mistakes: p.mistakes || [],
       history: p.history || [],
-      analytics: p.analytics || {}
+      analytics: p.analytics || {},
+      savedExams: p.savedExams || []
     };
     localStorage.setItem("mbbs_schedule", JSON.stringify(state.schedule));
     localStorage.setItem("mbbs_mistakes", JSON.stringify(state.mistakes));
     localStorage.setItem("mbbs_history", JSON.stringify(state.history));
     localStorage.setItem("mbbs_analytics", JSON.stringify(state.analytics));
+    localStorage.setItem("mbbs_saved_exams", JSON.stringify(state.savedExams));
     updateDashboardMetrics();
     renderSchedule();
+    renderSavedExams();
     renderMistakes();
     renderAnalytics();
   }
@@ -1408,26 +1480,18 @@ REQUIRED JSON SCHEMA:
     if (!sbClient || realtimeChannel) return;
     realtimeChannel = sbClient
       .channel("study-hub-live")
-      .on(
-        "postgres_changes",
-        {
-          event: "*",
-          schema: "public",
-          table: "study_hub_state",
-          filter: `user_id=eq.${userId}`
-        },
+      .on("postgres_changes", { event: "*", schema: "public", table: "study_hub_state", filter: `user_id=eq.${userId}` },
         (payload) => {
           if (payload.new && payload.new.payload) {
             applyCloudPayload(payload.new.payload);
             setSyncPill(`Live Synced (${formatTimeNow()})`);
           }
-        }
-      )
+        })
       .subscribe();
   }
 
   function initSupabase() {
-    if (DEFAULT_SB_URL && DEFAULT_SB_KEY && DEFAULT_SB_KEY !== "YOUR_SUPABASE_ANON_KEY_HERE" && window.supabase) {
+    if (DEFAULT_SB_URL && DEFAULT_SB_KEY && DEFAULT_SB_KEY !== "sb_publishable_w1LM26W7Q8AUsqCeMK-B0w_4lzeqb_b" && window.supabase) {
       sbClient = window.supabase.createClient(DEFAULT_SB_URL, DEFAULT_SB_KEY);
       sbClient.auth.getSession().then(async ({ data }) => {
         if (data?.session?.user) {
@@ -1440,9 +1504,7 @@ REQUIRED JSON SCHEMA:
   }
 
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible" && sbClient && currentUser) {
-      pullCloudToLocal(true);
-    }
+    if (document.visibilityState === "visible" && sbClient && currentUser) pullCloudToLocal(true);
   });
 
   async function sbSignUp() {
@@ -1471,20 +1533,16 @@ REQUIRED JSON SCHEMA:
     if (!sbClient) initSupabase();
     if (!sbClient) return alert("Supabase API key is not configured in index.html yet.");
     const email = document.getElementById("authEmail").value.trim();
-    if (!email) return alert("Enter your account email in the Email box first, then click Forgot Password.");
-
+    if (!email) return alert("Enter your account email first.");
     const redirectTo = window.location.origin + window.location.pathname;
     const { error } = await sbClient.auth.resetPasswordForEmail(email, { redirectTo });
     if (error) return alert("Reset error: " + error.message);
-    alert("Password reset link sent! Check your email inbox.");
+    alert("Password reset link sent!");
   }
 
   async function sbSignOut() {
     if (sbClient) {
-      if (realtimeChannel) {
-        await sbClient.removeChannel(realtimeChannel);
-        realtimeChannel = null;
-      }
+      if (realtimeChannel) { await sbClient.removeChannel(realtimeChannel); realtimeChannel = null; }
       await sbClient.auth.signOut();
     }
     currentUser = null;
@@ -1509,36 +1567,20 @@ REQUIRED JSON SCHEMA:
       payload: state,
       updated_at: new Date().toISOString()
     });
-    if (error) {
-      setSyncPill("Sync Error");
-      if (!silent) alert("Sync error: " + error.message);
-    } else {
-      setSyncPill(`Cloud Synced (${formatTimeNow()})`);
-      if (!silent) alert("Pushed local data to Supabase cloud!");
-    }
+    if (error) { setSyncPill("Sync Error"); if (!silent) alert("Sync error: " + error.message); }
+    else { setSyncPill(`Cloud Synced (${formatTimeNow()})`); if (!silent) alert("Pushed to cloud!"); }
   }
 
   async function pullCloudToLocal(silent = false) {
     if (!sbClient || !currentUser) return;
     setSyncPill("Checking Cloud...");
-    const { data, error } = await sbClient
-      .from("study_hub_state")
-      .select("payload")
-      .eq("user_id", currentUser.id)
-      .single();
-
-    if (error && error.code !== "PGRST116") {
-      setSyncPill("Sync Error");
-      if (!silent) alert("Pull error: " + error.message);
-      return;
-    }
+    const { data, error } = await sbClient.from("study_hub_state").select("payload").eq("user_id", currentUser.id).single();
+    if (error && error.code !== "PGRST116") { setSyncPill("Sync Error"); if (!silent) alert("Pull error: " + error.message); return; }
     if (data?.payload) {
       applyCloudPayload(data.payload);
       setSyncPill(`Cloud Synced (${formatTimeNow()})`);
       if (!silent) alert("Synced latest data from cloud!");
-    } else {
-      setSyncPill(`Cloud Ready (${formatTimeNow()})`);
-    }
+    } else setSyncPill(`Cloud Ready (${formatTimeNow()})`);
   }
 
   function escapeHTML(str) {
@@ -1550,6 +1592,7 @@ REQUIRED JSON SCHEMA:
   updateCountdown();
   updateDashboardMetrics();
   renderSchedule();
+  renderSavedExams();
   renderMistakes();
   renderAnalytics();
   initSupabase();
