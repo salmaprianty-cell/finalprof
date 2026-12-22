@@ -1490,60 +1490,86 @@ SCHEMA:
       .subscribe();
   }
 
+  function ensureSupabaseClient() {
+    if (sbClient) return true;
+    if (!DEFAULT_SB_URL || !DEFAULT_SB_KEY || !window.supabase) return false;
+    sbClient = window.supabase.createClient(DEFAULT_SB_URL, DEFAULT_SB_KEY);
+    return true;
+  }
+
   function initSupabase() {
-    if (DEFAULT_SB_URL && DEFAULT_SB_KEY && DEFAULT_SB_KEY !== "sb_publishable_w1LM26W7Q8AUsqCeMK-B0w_4lzeqb_b" && window.supabase) {
-      sbClient = window.supabase.createClient(DEFAULT_SB_URL, DEFAULT_SB_KEY);
-      sbClient.auth.getSession().then(async ({ data }) => {
-        if (data?.session?.user) {
-          handleSignedIn(data.session.user);
-          await pullCloudToLocal(true);
-          subscribeRealtimeSync(data.session.user.id);
-        }
-      });
-    }
+    if (!ensureSupabaseClient()) return;
+    sbClient.auth.getSession().then(async ({ data }) => {
+      if (data?.session?.user) {
+        handleSignedIn(data.session.user);
+        await pullCloudToLocal(true);
+        subscribeRealtimeSync(data.session.user.id);
+      }
+    }).catch(() => {
+      setSyncPill("Offline / Retry");
+    });
   }
 
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible" && sbClient && currentUser) pullCloudToLocal(true);
   });
 
+  function formatAuthError(err) {
+    const msg = err?.message || String(err || "Unknown error");
+    if (/load failed|failed to fetch|networkerror/i.test(msg)) {
+      return "Network request failed (Load failed). Check your internet/VPN/Safari blockers or confirm Supabase project cjkmtdqscwghrhmjdhuf is active.";
+    }
+    return msg;
+  }
+
   async function sbSignUp() {
-    if (!sbClient) initSupabase();
-    if (!sbClient) return alert("Supabase API key is not configured in index.html yet.");
+    if (!ensureSupabaseClient()) return alert("Supabase SDK failed to load. Check your connection and refresh.");
     const email = document.getElementById("authEmail").value.trim();
     const password = document.getElementById("authPassword").value;
-    const { error } = await sbClient.auth.signUp({ email, password });
-    if (error) return alert(error.message);
-    alert("Account created! Check your email if confirmation is enabled, or click Sign In.");
+    if (!email || !password) return alert("Enter both email and password.");
+    try {
+      const { error } = await sbClient.auth.signUp({ email, password });
+      if (error) return alert(formatAuthError(error));
+      alert("Account created! Check your email if confirmation is enabled, or click Sign In.");
+    } catch (err) {
+      alert(formatAuthError(err));
+    }
   }
 
   async function sbSignIn() {
-    if (!sbClient) initSupabase();
-    if (!sbClient) return alert("Supabase API key is not configured in index.html yet.");
+    if (!ensureSupabaseClient()) return alert("Supabase SDK failed to load. Check your connection and refresh.");
     const email = document.getElementById("authEmail").value.trim();
     const password = document.getElementById("authPassword").value;
-    const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
-    if (error) return alert(error.message);
-    handleSignedIn(data.user);
-    await pullCloudToLocal(true);
-    subscribeRealtimeSync(data.user.id);
+    if (!email || !password) return alert("Enter both email and password.");
+    try {
+      const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
+      if (error) return alert(formatAuthError(error));
+      handleSignedIn(data.user);
+      await pullCloudToLocal(true);
+      subscribeRealtimeSync(data.user.id);
+    } catch (err) {
+      alert(formatAuthError(err));
+    }
   }
 
   async function sbForgotPassword() {
-    if (!sbClient) initSupabase();
-    if (!sbClient) return alert("Supabase API key is not configured in index.html yet.");
+    if (!ensureSupabaseClient()) return alert("Supabase SDK failed to load. Check your connection and refresh.");
     const email = document.getElementById("authEmail").value.trim();
     if (!email) return alert("Enter your account email first.");
     const redirectTo = window.location.origin + window.location.pathname;
-    const { error } = await sbClient.auth.resetPasswordForEmail(email, { redirectTo });
-    if (error) return alert("Reset error: " + error.message);
-    alert("Password reset link sent!");
+    try {
+      const { error } = await sbClient.auth.resetPasswordForEmail(email, { redirectTo });
+      if (error) return alert("Reset error: " + formatAuthError(error));
+      alert("Password reset link sent!");
+    } catch (err) {
+      alert("Reset error: " + formatAuthError(err));
+    }
   }
 
   async function sbSignOut() {
     if (sbClient) {
       if (realtimeChannel) { await sbClient.removeChannel(realtimeChannel); realtimeChannel = null; }
-      await sbClient.auth.signOut();
+      await sbClient.auth.signOut().catch(() => {});
     }
     currentUser = null;
     document.getElementById("authLoggedIn").classList.add("hidden");
@@ -1567,7 +1593,7 @@ SCHEMA:
       payload: state,
       updated_at: new Date().toISOString()
     });
-    if (error) { setSyncPill("Sync Error"); if (!silent) alert("Sync error: " + error.message); }
+    if (error) { setSyncPill("Sync Error"); if (!silent) alert("Sync error: " + formatAuthError(error)); }
     else { setSyncPill(`Cloud Synced (${formatTimeNow()})`); if (!silent) alert("Pushed to cloud!"); }
   }
 
@@ -1575,7 +1601,7 @@ SCHEMA:
     if (!sbClient || !currentUser) return;
     setSyncPill("Checking Cloud...");
     const { data, error } = await sbClient.from("study_hub_state").select("payload").eq("user_id", currentUser.id).single();
-    if (error && error.code !== "PGRST116") { setSyncPill("Sync Error"); if (!silent) alert("Pull error: " + error.message); return; }
+    if (error && error.code !== "PGRST116") { setSyncPill("Sync Error"); if (!silent) alert("Pull error: " + formatAuthError(error)); return; }
     if (data?.payload) {
       applyCloudPayload(data.payload);
       setSyncPill(`Cloud Synced (${formatTimeNow()})`);
